@@ -62,3 +62,7 @@ Coins, fixed-price local commerce, bounded supplies, one-time loot and predeclar
 ## v0.5 candidate
 
 Persistent game clock, route duration, travel/rest time, ration pressure and fatigue penalties are implemented and tested on the development branch. Main remains v0.1; migrations 002–005 await deployment authorization. See [engine v0.5](docs/engine-v05.md), [migration 005](migrations/005_time.sql), and [tests](tests/005_time.sql).
+
+## v0.6 candidate
+
+Explicit recovery, successor/retirement, archive and final campaign closure are implemented and tested on the development branch. Main remains v0.1; migrations 002–006 await deployment authorization. See [engine v0.6](docs/engine-v06.md), [migration 006](migrations/006_lifecycle.sql), and [tests](tests/006_lifecycle.sql).
