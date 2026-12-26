@@ -46,3 +46,7 @@ Core v0.1: versioned state, command idempotency, logged dice, scene persistence,
 ## Development continuity
 
 Development follows the [Dev Log Manifest](https://github.com/fantasy2113/dev-log-manifest/blob/main/README.md). Read [AGENTS.md](AGENTS.md) and the [current continuation checkpoint](DEVELOPMENT.md#current-continuation-checkpoint) before resuming development. Runtime play remains database-only.
+
+## v0.2 candidate
+
+Inventory, carrying capacity, and persistent encounter/withdrawal mechanics are implemented and tested on the development branch. Main remains v0.1 until migration 002 is authorized. See [engine v0.2](docs/engine-v02.md), [migration 002](migrations/002_inventory_encounters.sql), and [tests](tests/002_inventory_encounters.sql).
