@@ -1,1 +1,44 @@
 # cairn-2ed-neon-impl
+
+## Chat RPG prototype v0.1
+
+A German-language chat RPG with PostgreSQL as the authoritative game state and ChatGPT as the narrator. This is an original prototype; it is **not** a faithful implementation of Cairn 2e. [Cairn](https://cairnrpg.com/second-edition/) by Yochai Gal is an inspiration for the lightweight tabletop genre. No Cairn rules text, illustrations, settings, character tables or adventures are included.
+
+## Setup
+
+Apply `migrations/001_core.sql` once to a dedicated PostgreSQL schema (tested on Neon). No extensions or application server required. Existing schemas are not touched. On an isolated development branch run `tests/001_core.sql` (fixtures roll back).
+
+## Chat runtime
+
+```sql
+SELECT * FROM cairn.start_context;
+```
+
+Ask which campaign to resume, or create a new one. Create a player character with three bonuses (each -1 to +2, sum 2), 6 health, 4 supplies, and an original opening scene.
+
+```sql
+SELECT cairn.create_campaign(
+  '11111111-1111-4111-8111-111111111111',
+  'The Lantern Road', 'Mara', 1, 0, 1, 'A storm approaches an old ferry.');
+```
+
+Example IDs only. Use fresh UUIDs for real campaigns and actions. Use the actual campaign version in every action; if the request times out, retry only the same UUID and payload.
+
+```sql
+SELECT cairn.act(
+  '11111111-1111-4111-8111-111111111111', 0,
+  '22222222-2222-4222-8222-222222222222',
+  'check', 'Cross swollen river', 'finesse', 'health');
+```
+
+- **check:** 2d6 + vigor/finesse/insight. 10+: success, 7–9: partial, 6 or less: setback. Partial loses 1 of the declared resource, setback loses 2 (clamped to zero).
+- **rest:** consumes 1 supply, restores up to 2 health. Only in a safe situation, determined in the fiction.
+- **scene:** records newly established narrative state.
+- **oracle:** a d6 gives six yes/no variants for open questions.
+- At zero health, the character is incapacitated and further actions are blocked.
+
+Read campaign snapshots via `cairn.campaign_context`; full history via `cairn.events`. Startup view returns rules and campaigns even when there are no saves.
+
+## Status
+
+Core v0.1: versioned state, command idempotency, logged dice, scene persistence, basic resource costs and oracle. The narrator adjudicates when a roll is needed and what is fictionally possible. Structured inventory, encounters, combat, NPCs, quest and map storage, recovery/end-of-campaign workflow are not yet implemented. This is intended for single-user play via a trusted database connection; multi-user authorization is not implemented.
