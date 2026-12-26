@@ -58,3 +58,7 @@ Persistent connected locations, travel, NPC locations and relationships, and que
 ## v0.4 candidate
 
 Coins, fixed-price local commerce, bounded supplies, one-time loot and predeclared quest rewards are implemented and tested on the development branch. Main remains v0.1; migrations 002–004 await deployment authorization. See [engine v0.4](docs/engine-v04.md), [migration 004](migrations/004_economy.sql), and [tests](tests/004_economy.sql).
+
+## v0.5 candidate
+
+Persistent game clock, route duration, travel/rest time, ration pressure and fatigue penalties are implemented and tested on the development branch. Main remains v0.1; migrations 002–005 await deployment authorization. See [engine v0.5](docs/engine-v05.md), [migration 005](migrations/005_time.sql), and [tests](tests/005_time.sql).
