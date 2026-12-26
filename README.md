@@ -54,3 +54,7 @@ Inventory, carrying capacity, and persistent encounter/withdrawal mechanics are 
 ## v0.3 candidate
 
 Persistent connected locations, travel, NPC locations and relationships, and quest progress/closure are implemented and tested on the development branch. Main remains v0.1; migrations 002 and 003 require deployment authorization. See [engine v0.3](docs/engine-v03.md), [migration 003](migrations/003_world.sql), and [tests](tests/003_world.sql).
+
+## v0.4 candidate
+
+Coins, fixed-price local commerce, bounded supplies, one-time loot and predeclared quest rewards are implemented and tested on the development branch. Main remains v0.1; migrations 002–004 await deployment authorization. See [engine v0.4](docs/engine-v04.md), [migration 004](migrations/004_economy.sql), and [tests](tests/004_economy.sql).
