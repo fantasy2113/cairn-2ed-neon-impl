@@ -9,7 +9,8 @@
 - **Deployment:** Main `neondb` schema `cairn` API/migration 6, applied [1,2,3,4,5,6], zero campaigns and events at deployment. QA API/migration 6, one closed synthetic campaign; retained dev API/migration 6, six prior fixtures. Keep both QA/dev branches; do not delete without owner authorization. No release tag.
 - **Constraints / authorization:** owner explicitly authorized deployment of v0.6 including migrations 002–006 to the Neon Main branch on 2026-12-26. Exact QA-verified source only; one-time authorization fully consumed: 002–006 committed and verified; no further production migrations authorized. Initial v1 authorization consumed. Documentation CRUD standing-authorized on main; no unrelated schema or secrets/runtime records in public Git. No CI files in inspected tree.
 - **Pending external operations:** none known; QA complete and all authorized production transactions committed and read-only verified. No CI/build.
-- **Next** — The owner requested a correctness review against [Cairn 2e](https://github.com/yochaigal/cairn/tree/0c33ced3c5744337b4d55b7f24d2c5d16fa9a7ea/second-edition). Compare rule fidelity separately from SQL correctness. Report reproducible findings. No gameplay, implementation change or production migration requested.
+- **Correctness review** — [Comparison with Cairn 2e and local tests](#cairn-2e-comparison-and-local-postgresql-checks-2026-12-26) completed. v0.6 uses a different rule system. Three reproducible issues remain in reward visibility, transaction timestamps and text validation.
+- **Next** — Await owner direction on rules scope and fixes. No implementation or production changes authorized by this review. If the owner requests play, read `SELECT * FROM cairn.start_context;` in Neon only and select or create a campaign with the player.
 - **Evidence:** [QA guide](docs/qa-v06.md), [migration 006](migrations/006_lifecycle.sql), [tests](tests/006_lifecycle.sql), chronology below.
 
 ## History
@@ -136,3 +137,21 @@ A fresh agent with no prior conversation received only the repository, branch an
 - **CI** — The full main tree contained no workflow or other CI configuration. No open PRs or recorded Actions runs were returned. The connector rejected the workflow-list URL. External CI was not independently verified.
 
 Next, review v0.6 against the owner's linked second-edition source, with separate findings for rules and implementation. Gameplay acceptance and balancing remain open.
+
+### Cairn 2e comparison and local PostgreSQL checks (2026-12-26)
+
+The owner requested a correctness review against [the second-edition source at 0c33ced](https://github.com/yochaigal/cairn/tree/0c33ced3c5744337b4d55b7f24d2c5d16fa9a7ea/second-edition). Reviewed [project ec18091](https://github.com/fantasy2113/cairn-2ed-neon-impl/tree/ec1809122236df0808327bb2b393faea90113df7) with runtime e9c1b2b. The [handoff commit](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/fc6efdb744d6ca72286041e01385f880c7b86699) changed documentation only. No gameplay, rule changes or production writes.
+
+**Rules comparison.** The README declares an original game. Direct comparison with the Player's Guide found fundamental differences in character creation, saves, combat, damage, recovery, inventory, fatigue, exploration and travel. For example, the SQL API rejects attributes 12/10/9 and uses 2d6 with three outcomes. It models health and threat without separate hit protection, STR loss, scars, weapon damage dice or armor. Magic, backgrounds and downtime have no equivalent mechanical coverage. A successful engine test cannot establish Cairn 2e fidelity.
+
+**Checks.** All twelve SQL files matched their Git blobs. A fresh local PostgreSQL 18.7 cluster ran migrations 001–006 in order and each unmodified suite at its matching version. All passed. On API 6, suites 001 and 006 passed unchanged. Suites 002–005 failed their historical version checks (P0001). Changing only the expected API to 6 in memory yielded 72 successful suite runs across 12 rounds and zero residual campaigns. A separate populated upgrade retained all nine historical results through API 6. The synthetic save continued from version 8 to 10 via a reward claim and travel.
+
+Read-only comparison with Neon Main matched local catalog fingerprints for 15 function definitions, two views, 123 column descriptions, 200 constraints, 20 indexes, six items, seven trade entries and six migration numbers. Tests ran locally. In a two-client check, identical requests returned the same result and competing distinct commands at one version yielded one success and one SQLSTATE 40001. No stress test, complete content audit or owner acceptance.
+
+**Reproduced issues, still open**
+
+1. [Reward snapshot](migrations/004_economy.sql#L48-L55) and [claim validation](migrations/006_lifecycle.sql#L335-L338) disagree. Complete a one-step quest with an unclaimed coin reward and close the campaign. The snapshot still lists one claimable reward. The claim fails with `campaign closed`. Also reproduced during combat, at zero health and with three supplies offered against four held. Failed claims left balances, version and event count intact.
+2. [Timestamp defaults](migrations/001_core.sql#L19-L30) and [action update](migrations/006_lifecycle.sql#L153-L155) use transaction time. Begin A at READ COMMITTED, create and commit a campaign in B, then record a scene in A. The update predates creation and chronological event order is 1, 0. Version order remains sound.
+3. [Text validation](migrations/001_core.sql#L10-L18) accepts a tab-only hero name. [Scene validation](migrations/006_lifecycle.sql#L113-L114) accepts a newline-only replacement. Both persisted in the local snapshot.
+
+The complete pre-commit tree contained no CI configuration. No workflow dispatched. Test fixtures stayed local. Next, resolve the intended rules scope with the owner before changing the implementation.
