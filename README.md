@@ -66,3 +66,7 @@ Persistent game clock, route duration, travel/rest time, ration pressure and fat
 ## v0.6 candidate
 
 Explicit recovery, successor/retirement, archive and final campaign closure are implemented and tested on the development branch. Main remains v0.1; migrations 002–006 await deployment authorization. See [engine v0.6](docs/engine-v06.md), [migration 006](migrations/006_lifecycle.sql), and [tests](tests/006_lifecycle.sql).
+
+## QA status
+
+The v0.6 cumulative upgrade from Main-shaped migration 001 to 006 and connected multi-call playthrough passed on an isolated Neon QA branch. See [QA evidence and reproduction](docs/qa-v06.md). Main remains v0.1 until the owner authorizes deployment.
