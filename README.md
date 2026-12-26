@@ -42,3 +42,7 @@ Read campaign snapshots via `cairn.campaign_context`; full history via `cairn.ev
 ## Status
 
 Core v0.1: versioned state, command idempotency, logged dice, scene persistence, basic resource costs and oracle. The narrator adjudicates when a roll is needed and what is fictionally possible. Structured inventory, encounters, combat, NPCs, quest and map storage, recovery/end-of-campaign workflow are not yet implemented. This is intended for single-user play via a trusted database connection; multi-user authorization is not implemented.
+
+## Development continuity
+
+Development follows the [Dev Log Manifest](https://github.com/fantasy2113/dev-log-manifest/blob/main/README.md). Read [AGENTS.md](AGENTS.md) and the [current continuation checkpoint](DEVELOPMENT.md#current-continuation-checkpoint) before resuming development. Runtime play remains database-only.
