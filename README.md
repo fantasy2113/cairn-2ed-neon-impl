@@ -1,16 +1,16 @@
 # cairn-2ed-neon-impl
 
-## Chat RPG v0.8
+## Chat RPG v0.9
 
-A German-language chat RPG with PostgreSQL as the authoritative game state and ChatGPT as the narrator. The game uses original mechanics. API 7 adds optional attribute saves adapted from [Cairn 2e](https://cairnrpg.com/second-edition/) by Yochai Gal. See [rules, scope and attribution](docs/engine-v07.md). API 8 adds [single-opponent combat and a compact German interface](docs/engine-v08.md). The broader game, including travel and the economy, retains its original mechanics.
+A German-language chat RPG with PostgreSQL as the authoritative game state and ChatGPT as the narrator. The game uses original mechanics. API 7 adds optional attribute saves adapted from [Cairn 2e](https://cairnrpg.com/second-edition/) by Yochai Gal. See [rules, scope and attribution](docs/engine-v07.md). API 8 adds [single-opponent combat and a compact German interface](docs/engine-v08.md). API 9 adds [slot inventory, Fatigue, deprivation and camp](docs/engine-v09.md) for heroes using the combat profile. Travel and prices still use the original engine.
 
 ## Setup
 
-For a new installation, apply migrations 001 through 008 in order, exactly once each, to the dedicated `cairn` schema (tested on Neon). The owner's Neon Main remains at 006. The development branch runs 008. Do not repeat applied migrations or upgrade Main without separate approval. No extensions or application server required. Existing unrelated schemas are not touched. Use `bash tests/parallel.sh` with PostgreSQL 18 tools for an isolated local test. On Neon, run tests only on an isolated development or QA branch.
+For a new installation, apply migrations 001 through 009 in order, exactly once each, to the dedicated `cairn` schema (tested on Neon). The owner's Neon Main remains at 006. The development branch runs 009. Do not repeat applied migrations or upgrade Main without separate approval. No extensions or application server required. Existing unrelated schemas are not touched. Use `bash tests/parallel.sh` with PostgreSQL 18 tools for an isolated local test. On Neon, run tests only on an isolated development or QA branch.
 
 ## Chat runtime
 
-On API 8 use the compact entry point. It gives the narrator German instructions, a fresh ID for a new campaign and a directory of open games. For an existing game, read `SELECT cairn.turn(id);` with the selected UUID.
+On API 8+ use the compact entry point. It gives the narrator German instructions, a fresh ID for a new campaign and a directory of open games. For an existing game, read `SELECT cairn.turn(id);` with the selected UUID.
 
 ```sql
 SELECT * FROM cairn.instant_start;
@@ -81,7 +81,11 @@ API 7 offers `cairn.d20_action` alongside the original `cairn.act` checks. It al
 
 ## v0.8
 
-The [play interface](docs/engine-v08.md) returns one current turn and a compact action result. Optional duels support hit protection, equipment, armor, initiative, counterattacks, morale, critical wounds and scars. See [migration 008](migrations/008_play.sql) and [tests](tests/008_play.sql). Development runs API 8. Production remains on API 6.
+The [play interface](docs/engine-v08.md) returns one current turn and a compact action result. Optional duels support hit protection, equipment, armor, initiative, counterattacks, morale, critical wounds and scars. See [migration 008](migrations/008_play.sql) and [tests](tests/008_play.sql). The original API 8 carry limit is superseded by API 9 for fighter profiles.
+
+## v0.9
+
+After `ready`, check `turn.pack`. The hero has ten slots including a six-slot backpack. Full inventory reduces HP to zero. A forced loss waits for player input and survives chat changes. `SELECT cairn.play_help('gepäck');` explains recovery, ration costs and time. See [engine v0.9](docs/engine-v09.md), [migration 009](migrations/009_pack.sql) and [tests](tests/009_pack.sql).
 
 ## QA status
 
