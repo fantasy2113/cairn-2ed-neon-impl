@@ -1,12 +1,12 @@
 # cairn-2ed-neon-impl
 
-## Chat RPG v0.6
+## Chat RPG v0.7
 
-A German-language chat RPG with PostgreSQL as the authoritative game state and ChatGPT as the narrator. This is an original prototype; it is **not** a faithful implementation of Cairn 2e. [Cairn](https://cairnrpg.com/second-edition/) by Yochai Gal is an inspiration for the lightweight tabletop genre. No Cairn rules text, illustrations, settings, character tables or adventures are included.
+A German-language chat RPG with PostgreSQL as the authoritative game state and ChatGPT as the narrator. The game uses original mechanics. API 7 adds optional attribute saves adapted from [Cairn 2e](https://cairnrpg.com/second-edition/) by Yochai Gal. See [rules, scope and attribution](docs/engine-v07.md). Other systems, including combat, health, magic and travel, remain outside this adaptation.
 
 ## Setup
 
-For a new installation, apply migrations 001 through 006 in order, exactly once each, to the dedicated `cairn` schema (tested on Neon). The owner's Neon Main is already at 006; do not reapply. No extensions or application server required. Existing unrelated schemas are not touched. Run regression tests only on an isolated development or QA branch; see [QA guide](docs/qa-v06.md).
+For a new installation, apply migrations 001 through 007 in order, exactly once each, to the dedicated `cairn` schema (tested on Neon). The owner's Neon Main remains at 006. The development branch runs 007. Do not repeat applied migrations or upgrade Main without separate approval. No extensions or application server required. Existing unrelated schemas are not touched. Use `bash tests/parallel.sh` with PostgreSQL 18 tools for an isolated local test. On Neon, run tests only on an isolated development or QA branch.
 
 ## Chat runtime
 
@@ -66,6 +66,10 @@ Persistent game clock, route duration, travel/rest time, ration pressure and fat
 ## v0.6
 
 Explicit recovery, successor/retirement, archive and final campaign closure are implemented and tested on the development branch. See [engine v0.6](docs/engine-v06.md), [migration 006](migrations/006_lifecycle.sql), and [tests](tests/006_lifecycle.sql).
+
+## v0.7
+
+API 7 offers `cairn.d20_action` alongside the original `cairn.act` checks. It also corrects the reward list, campaign timestamps and validation of blank text. See [engine v0.7](docs/engine-v07.md), [migration 007](migrations/007_integrity.sql) and [tests](tests/007_integrity.sql). The status lines in earlier engine guides describe their respective development milestones.
 
 ## QA status
 
