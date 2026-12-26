@@ -50,3 +50,7 @@ Development follows the [Dev Log Manifest](https://github.com/fantasy2113/dev-lo
 ## v0.2 candidate
 
 Inventory, carrying capacity, and persistent encounter/withdrawal mechanics are implemented and tested on the development branch. Main remains v0.1 until migration 002 is authorized. See [engine v0.2](docs/engine-v02.md), [migration 002](migrations/002_inventory_encounters.sql), and [tests](tests/002_inventory_encounters.sql).
+
+## v0.3 candidate
+
+Persistent connected locations, travel, NPC locations and relationships, and quest progress/closure are implemented and tested on the development branch. Main remains v0.1; migrations 002 and 003 require deployment authorization. See [engine v0.3](docs/engine-v03.md), [migration 003](migrations/003_world.sql), and [tests](tests/003_world.sql).

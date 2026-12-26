@@ -1,0 +1,60 @@
+-- Isolated v3 test; success rolls back fixtures using a dedicated SQLSTATE.
+DO $$
+DECLARE cid uuid:=gen_random_uuid(); cid2 uuid:=gen_random_uuid(); cmd uuid:=gen_random_uuid(); a jsonb; b jsonb; rejected boolean; n int:=0; i int;
+BEGIN
+ BEGIN
+  PERFORM cairn.create_campaign(cid,'Test','Traveler',1,1,0,'Road');
+  PERFORM cairn.create_campaign(cid2,'Other','Traveler',1,1,0,'Road');
+  a:=cairn.world_action(cid,n,cmd,'location_add','Discover mill','{"key":"mill","name":"Mill","description":"An old mill."}');
+  b:=cairn.world_action(cid,n,cmd,'location_add','Discover mill','{"key":"mill","name":"Mill","description":"An old mill."}');
+  IF a IS DISTINCT FROM b OR (a->'world'->>'location_count')::int IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'location/replay failed'; END IF;
+  n:=1;
+  rejected:=false; BEGIN PERFORM cairn.world_action(cid,n,cmd,'location_add','Different','{"key":"mill","name":"Mill","description":"An old mill."}'); EXCEPTION WHEN raise_exception THEN rejected:=SQLERRM='command ID reused with different payload'; END;
+  IF NOT rejected THEN RAISE EXCEPTION 'command conflict not rejected'; END IF;
+  rejected:=false; BEGIN PERFORM cairn.world_action(cid,0,gen_random_uuid(),'travel','Stale','{"to":"mill"}'); EXCEPTION WHEN serialization_failure THEN rejected:=true; END;
+  IF NOT rejected THEN RAISE EXCEPTION 'stale version not rejected'; END IF;
+  rejected:=false; BEGIN PERFORM cairn.world_action(cid,n,gen_random_uuid(),'travel','Invalid','{"to":"mill","extra":1}'); EXCEPTION WHEN raise_exception THEN rejected:=SQLERRM='invalid world action fields'; END;
+  IF NOT rejected THEN RAISE EXCEPTION 'extra field accepted'; END IF;
+  rejected:=false; BEGIN PERFORM cairn.world_action(cid2,0,gen_random_uuid(),'travel','Foreign location','{"to":"mill"}'); EXCEPTION WHEN foreign_key_violation THEN rejected:=true; END;
+  IF NOT rejected THEN RAISE EXCEPTION 'cross campaign position accepted'; END IF;
+  a:=cairn.world_action(cid,n,gen_random_uuid(),'travel','Arrive','{"to":"mill"}'); n:=n+1;
+  IF a->'world'->'position'->>'key' IS DISTINCT FROM 'mill' OR a->'state'->>'scene' IS DISTINCT FROM 'An old mill.' THEN RAISE EXCEPTION 'first visit failed'; END IF;
+  PERFORM cairn.world_action(cid,n,gen_random_uuid(),'location_add','Discover ferry','{"key":"ferry","name":"Ferry","description":"An empty ferry."}'); n:=n+1;
+  rejected:=false; BEGIN PERFORM cairn.world_action(cid,n,gen_random_uuid(),'travel','Teleport','{"to":"ferry"}'); EXCEPTION WHEN raise_exception THEN rejected:=SQLERRM='locations not connected'; END;
+  IF NOT rejected THEN RAISE EXCEPTION 'unlinked travel accepted'; END IF;
+  a:=cairn.world_action(cid,n,gen_random_uuid(),'link_add','Find path','{"from":"mill","to":"ferry"}'); n:=n+1;
+  IF a->'world'->'neighbors'->0->>'key' IS DISTINCT FROM 'ferry' THEN RAISE EXCEPTION 'neighbor missing'; END IF;
+  rejected:=false; BEGIN PERFORM cairn.world_action(cid,n,gen_random_uuid(),'link_add','Duplicate','{"from":"ferry","to":"mill"}'); EXCEPTION WHEN unique_violation THEN rejected:=true; END;
+  IF NOT rejected THEN RAISE EXCEPTION 'reverse duplicate accepted'; END IF;
+  PERFORM cairn.world_action(cid,n,gen_random_uuid(),'travel','Walk','{"to":"ferry"}'); n:=n+1;
+  a:=cairn.world_action(cid,n,gen_random_uuid(),'travel','Return','{"to":"mill"}'); n:=n+1;
+  IF a->'world'->'position'->>'key' IS DISTINCT FROM 'mill' THEN RAISE EXCEPTION 'reverse route failed'; END IF;
+  a:=cairn.world_action(cid,n,gen_random_uuid(),'npc_add','Meet keeper','{"key":"keeper","name":"Keeper","description":"A ferryman.","location":"mill"}'); n:=n+1;
+  IF (a->'world'->>'local_npc_count')::int IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'local NPC not visible'; END IF;
+  FOR i IN 1..4 LOOP
+   a:=cairn.world_action(cid,n,gen_random_uuid(),'npc_attitude','Help keeper','{"key":"keeper","delta":1}'); n:=n+1;
+  END LOOP;
+  IF (a->'detail'->>'attitude')::int IS DISTINCT FROM 3 THEN RAISE EXCEPTION 'attitude not bounded'; END IF;
+  a:=cairn.world_action(cid,n,gen_random_uuid(),'npc_move','Keeper leaves','{"key":"keeper","location":"ferry"}'); n:=n+1;
+  IF (a->'world'->>'local_npc_count')::int IS DISTINCT FROM 0 THEN RAISE EXCEPTION 'NPC movement failed'; END IF;
+  a:=cairn.world_action(cid,n,gen_random_uuid(),'quest_add','Accept help request','{"key":"deliver","title":"Deliver parcel","objective":"Reach the crossing.","target":2,"giver":"keeper"}'); n:=n+1;
+  IF (a->'world'->>'active_quest_count')::int IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'quest not visible'; END IF;
+  cmd:=gen_random_uuid();
+  a:=cairn.world_action(cid,n,cmd,'quest_step','Find crossing','{"key":"deliver"}');
+  b:=cairn.world_action(cid,n,cmd,'quest_step','Find crossing','{"key":"deliver"}'); n:=n+1;
+  IF a IS DISTINCT FROM b OR (a->'detail'->>'progress')::int IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'quest replay failed'; END IF;
+  a:=cairn.world_action(cid,n,gen_random_uuid(),'quest_step','Deliver','{"key":"deliver"}'); n:=n+1;
+  IF a->'detail'->>'status' IS DISTINCT FROM 'completed' OR (a->'world'->>'active_quest_count')::int IS DISTINCT FROM 0 OR a->'world'->'recent_closed_quests'->0->>'key' IS DISTINCT FROM 'deliver' THEN RAISE EXCEPTION 'quest completion failed'; END IF;
+  rejected:=false; BEGIN PERFORM cairn.world_action(cid,n,gen_random_uuid(),'quest_step','Again','{"key":"deliver"}'); EXCEPTION WHEN raise_exception THEN rejected:=SQLERRM='active quest not found'; END;
+  IF NOT rejected THEN RAISE EXCEPTION 'completed quest advanced'; END IF;
+  PERFORM cairn.world_action(cid,n,gen_random_uuid(),'quest_add','Optional quest','{"key":"other","title":"Other","objective":"Explore","target":3}'); n:=n+1;
+  a:=cairn.world_action(cid,n,gen_random_uuid(),'quest_abandon','Decline','{"key":"other"}'); n:=n+1;
+  IF a->'detail'->>'status' IS DISTINCT FROM 'abandoned' THEN RAISE EXCEPTION 'abandon failed'; END IF;
+  PERFORM cairn.manage(cid,n,gen_random_uuid(),'open_encounter','Guard',NULL,NULL,'Guard',2); n:=n+1;
+  rejected:=false; BEGIN PERFORM cairn.world_action(cid,n,gen_random_uuid(),'travel','Bypass','{"to":"ferry"}'); EXCEPTION WHEN raise_exception THEN rejected:=SQLERRM='resolve or withdraw from active encounter first'; END;
+  IF NOT rejected THEN RAISE EXCEPTION 'encounter bypass accepted'; END IF;
+  IF (SELECT version FROM cairn.campaign_context WHERE id=cid) IS DISTINCT FROM n OR (SELECT world->'position'->>'key' FROM cairn.campaign_context WHERE id=cid) IS DISTINCT FROM 'mill' OR (SELECT api_version FROM cairn.start_context)<>3 OR (SELECT count(*) FROM cairn.events WHERE campaign_id=cid)<>n+1 THEN RAISE EXCEPTION 'resume/event count failed'; END IF;
+  RAISE SQLSTATE 'PZ001' USING MESSAGE='tests passed; rollback fixtures';
+ EXCEPTION WHEN SQLSTATE 'PZ001' THEN NULL;
+ END;
+END $$;
