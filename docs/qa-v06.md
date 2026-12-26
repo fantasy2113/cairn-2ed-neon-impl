@@ -1,5 +1,7 @@
 # QA rehearsal — v0.6 (2026-12-26)
 
+> This report records the rehearsal **before production deployment**. Main subsequently reached API 6. Do not reapply migrations 002–006. See the [current checkpoint](../DEVELOPMENT.md#current-continuation-checkpoint) for deployment and handoff status.
+
 ## Scope and environment
 
 Runtime candidate: [e9c1b2b](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/e9c1b2bf06548263d12e58868c0ce668273d5691). A new isolated Neon branch `qa-chat-rpg-v06-20261226` was created from Main (PostgreSQL 18, schema cairn already at migration 001, zero campaigns). Exact committed migrations 002–006 were read from GitHub, split at top-level SQL semicolons respecting quotes/dollar-quoted function bodies, submitted in order as separate atomic transactions, and verified via `cairn.start_context` and `cairn.schema_migrations`. Statement counts were 12, 11, 10, 12, 12. QA reached API/migration 6 with zero initial campaigns. This verifies the upgrade path from the existing Main; not a fresh database installation of 001. No production mutation.
@@ -49,6 +51,6 @@ If encounter outcome differs, handle actual incapacitation/withdrawal with expli
 
 ## Regression and final checks
 
-All six canonical test groups' assertions executed on upgraded QA via Neon SQL tool: v1 DO block wrapped in rollback sentinel; v2–v5 startup assertion adjusted in memory to expect API 6; v6 executed unchanged. Fixtures rolled back. No product code modified and no claim that psql wrappers themselves ran. Final read-only state: QA API/migration 6, 1 closed synthetic campaign; retained dev API/migration 6, 6 prior fixtures; Main API/migration 1, 0 campaigns. No CI build, release, owner play acceptance or multi-client concurrent stress test. Raw tool output not archived; this is the durable summarized evidence.
+All six canonical test groups' assertions executed on upgraded QA via Neon SQL tool: v1 DO block wrapped in rollback sentinel; v2–v5 startup assertion adjusted in memory to expect API 6; v6 executed unchanged. Fixtures rolled back. No product code modified and no claim that psql wrappers themselves ran. Final read-only state at rehearsal time: QA API/migration 6, 1 closed synthetic campaign; retained dev API/migration 6, 6 prior fixtures; Main API/migration 1, 0 campaigns. No CI build, release, owner play acceptance or multi-client concurrent stress test. Raw tool output not archived; this is the durable summarized evidence.
 
-QA branch remains available for review. Do not copy its test campaign into production or delete branches without authorization. No production readiness assertion without owner decision. Before authorized production deployment, confirm Main still at migration 001, read exact versions 002–006 from Git, apply serially transactionally and verify after each; retain a rollback/recovery plan and record actual results. Independent cold-start handoff validation remains outstanding (same-session review only).
+The QA branch was retained for review. Keep test campaigns off production and preserve the QA and development branches unless the owner authorizes deletion. The [production deployment record](../DEVELOPMENT.md#production-v06-deployment-completed-2026-12-26) covers the subsequent Main upgrade.
