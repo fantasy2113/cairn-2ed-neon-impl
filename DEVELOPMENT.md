@@ -2,13 +2,13 @@
 
 ## Current continuation checkpoint
 
-- **Branch** — `fantasy2113/cairn-2ed-neon-impl` on `main`. Read the current SHA from Git. [API 20 implementation](#api-20-implementation-2026-12-27).
+- **Branch** — `fantasy2113/cairn-2ed-neon-impl` on `main`. Read the current SHA from Git. [API 20 implementation](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/783ac92febf1d2c0eb82fb667940fb85e88aea2e) and [development deployment](#api-20-development-deployment-2026-12-27).
 - **Goal** — Persistent German play with ChatGPT 6.2 Sol Instant as Warden. Neon supplies rules and mechanical state. GitHub is for development. [API 20](docs/engine-v20.md) addresses the Player’s Guide audit.
-- **Verification** — 20 suites, 159 distinct blocks, cumulative replays, timestamps and 30 local repetitions of the new suite passed on PostgreSQL 18.7. Development is at 019 pending deployment. Six prior fixtures, 23 events, zero fighters.
+- **Verification** — 20 suites, 159 distinct blocks, cumulative replays, timestamps and 30 local repetitions of the new suite passed on PostgreSQL 18.7. Development at 020 verified against the local install, including all 159 blocks. Six prior fixtures, 23 events, zero fighters.
 - **Production** — Main still at API 6 per live read. [Prior production deployment](#production-v06-deployment-completed-2026-12-26) and [QA](docs/qa-v06.md) remain the baseline. Retain the development and QA branches. No release tag.
 - **Authorization** — Standing documentation maintenance on main. The owner requested all audit corrections and extensions. Production approvals for 001 and 002–006 were consumed. No production authorization for 007 through 020. No player data, secrets or source books in Git. No workflow in the inspected tree.
-- **Pending external operations** — Development migration 020 awaiting Git verification and deployment.
-- **Next** — Verify the implementation commit and blobs, deploy 020 to dev-chat-rpg-v01 only, run all suites there, verify the live German entry point and independent handoff. Keep fixtures separate. Before any Main upgrade obtain explicit approval, verify 007 through 020 against the table below and retest the cumulative upgrade on an isolated branch.
+- **Pending external operations** — None known. Development migration committed and read back.
+- **Next** — Check independent handoff and a fresh Sol reader. During play read only Neon on dev-chat-rpg-v01 via `SELECT * FROM cairn.instant_start;`. Keep fixtures separate. Before any Main upgrade obtain explicit approval, verify 007 through 020 against the table below and retest the cumulative upgrade on an isolated branch.
 
 <details>
 <summary>Verified migration blobs after API 6</summary>
@@ -402,3 +402,9 @@ Next, use the development startup path for an owner-requested game. Companions a
 - Local PostgreSQL 18.7 passed 001–020 with their own tests, older suites against API 20, two-session ordering, nine historical command replays and 30 repetitions of the 26 new blocks. Dry run of 68 migration statements, 159 blocks and two checks left zero test state. Rechecked 720 origin pairs, 420 save pairs, 624 damage cases, 81 route profiles and 48 weather cases on the local candidate.
 - A fresh GPT-6.2 Sol run using the database alone created a local medium adventure, resolved the hero’s origin, kept the agreed equipment, rolled a successful DEX save and persisted the landing. The test identified extra lookup steps for powers and bonds. Added direct pointers in the entry and talent help. The exact ChatGPT Instant client and its settings were not exercised.
 - Migration blob `add4e3292818d3449436d1e6276e68ce63152840`, tests `47e0c80931375737e06fbb6a2de6a42aa9bc69f3`. Development deployment pending. Production remains at 006.
+
+### API 20 development deployment (2026-12-27)
+
+- Verified [commit 783ac92](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/783ac92febf1d2c0eb82fb667940fb85e88aea2e) on main, complete 64-file Git tree and changed files, no workflow. Matched migration and tests to Git and the local dry run. Checked non-default dev-chat-rpg-v01 at API 19 before applying migration 020. One Neon transaction applied 68 statements, 26 new self-rolling-back blocks and two count checks. Read back committed API 20 and migrations 001–020.
+- A separate transaction ran all 159 blocks across 20 suites and two checks. Earlier versions used updated version assertions and suite 001 a rollback subtransaction. The six prior synthetic campaigns and 23 events remained. No fighters, preferences, vehicles, new stock, charges, allies, projects, expeditions, visits or magic remained from the tests. Production Main read back as 006. No QA changes.
+- Compared development to a local PostgreSQL 18.7 installation. Matching definition checks covered 132 functions, 25 views and 15 user-defined triggers. Five reference comparisons covered the 92 market entries, German start instructions, 11 Vald entries, eight Warden topics and the full help index with topic texts. Verified the three-level question and Sol role from the live view. A connected client must still route the initial query.
