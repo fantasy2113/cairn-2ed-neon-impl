@@ -6,7 +6,7 @@ A German-language chat RPG with PostgreSQL as the authoritative game state and C
 
 ## Setup
 
-For a new installation, apply migrations 001 through 020 in order, exactly once each, to the dedicated `cairn` schema (tested on Neon). The owner's Neon Main remains at 006. The development branch runs 020. See the [checkpoint](DEVELOPMENT.md#current-continuation-checkpoint) for migration status. Do not repeat applied migrations or upgrade Main without separate approval. No extensions or application server required. Existing unrelated schemas are not touched. Use `bash tests/parallel.sh` with PostgreSQL 18 tools for an isolated local test. On Neon, run tests only on an isolated development or QA branch.
+For a new installation, apply migrations 001 through 020 in order, exactly once each, to the dedicated `cairn` schema (tested on Neon). The owner's Neon Main and development branch both run 020. Live play uses Main. See the [checkpoint](DEVELOPMENT.md#current-continuation-checkpoint) for migration status. Do not repeat applied migrations or upgrade Main without separate approval. No extensions or application server required. Existing unrelated schemas are not touched. Use `bash tests/parallel.sh` with PostgreSQL 18 tools for an isolated local test. On Neon, run tests only on an isolated development or QA branch.
 
 ## Chat runtime
 
@@ -21,6 +21,8 @@ The full entry point remains available across versions.
 ```sql
 SELECT * FROM cairn.start_context;
 ```
+
+With the owner's configured chat instructions, use `Cairn Start` or `Cairn spielen`. For an existing adventure use `Cairn fortsetzen` and optionally its title. The client needs Neon access and the routing instructions. Keep development fixtures separate.
 
 On API 19+ use [the German Warden entry point](docs/engine-v19.md). The chat needs a one-time project instruction that points to the appropriate Neon database and requests the first query. Use `abenteuer` after confirming the difficulty.
 
@@ -55,7 +57,7 @@ Read campaign snapshots via `cairn.campaign_context`; full history via `cairn.ev
 
 ## Status
 
-Core v0.1: versioned state, command idempotency, logged dice, scene persistence, basic resource costs and oracle. The narrator adjudicates when a roll is needed and what is fictionally possible. These core mechanics are extended by versions 0.2–0.6 below; all six migrations are deployed on Neon Main. This is intended for single-user play via a trusted database connection; multi-user authorization is not implemented.
+Core v0.1: versioned state, command idempotency, logged dice, scene persistence, basic resource costs and oracle. The narrator adjudicates when a roll is needed and what is fictionally possible. Versions 0.2–0.20 extend the core game. Neon Main runs the complete 020 installation. This is intended for single-user play via a trusted database connection; multi-user authorization is not implemented.
 
 ## Development continuity
 
@@ -138,5 +140,9 @@ Character creation covers 200 names, 240 background results, traits, age, bonds,
 Read `SELECT cairn.play_help('magie');` on API 10. The German magic catalog has six spellbooks, two scrolls and eight relics. `turn.magic` lists individual possessions, charges and conditions. A cast resolves any declared WIL risk, item costs, Fatigue and the opponent's response together. The narrator establishes fictional effects. See [engine v0.10](docs/engine-v10.md), [migration 010](migrations/010_magic.sql) and [tests](tests/010_magic.sql).
 
 ## QA status
+
+The [0.20 Main installation](DEVELOPMENT.md#api-20-main-installation-2026-12-27) was verified after a fresh deployment. All 159 blocks passed on development. Main started with zero campaigns. The start command was tested through a read-only first turn.
+
+### Historical 0.6 verification
 
 The v0.6 cumulative upgrade from Main-shaped migration 001 to 006 and connected multi-call playthrough passed on an isolated Neon QA branch. See [QA evidence and reproduction](docs/qa-v06.md). Production Main was upgraded on 2026-12-26; read-only verification confirmed API 6, migrations 001–006, and zero campaigns and events at deployment. No QA data was copied. See the [development log](DEVELOPMENT.md) for deployment evidence. An [independent handoff check](DEVELOPMENT.md#independent-handoff-check-2026-12-26) passed all five criteria. Owner gameplay acceptance and balancing remain open.

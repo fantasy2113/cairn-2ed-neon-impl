@@ -4,17 +4,23 @@
 
 - **Branch** — `fantasy2113/cairn-2ed-neon-impl` on `main`. Read the current SHA from Git. [API 20 implementation](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/783ac92febf1d2c0eb82fb667940fb85e88aea2e) and [development deployment](#api-20-development-deployment-2026-12-27).
 - **Goal** — Persistent German play with ChatGPT 6.2 Sol Instant as Warden. Neon supplies rules and mechanical state. GitHub is for development. [API 20](docs/engine-v20.md) addresses the Player’s Guide audit.
-- **Verification** — 20 suites, 159 distinct blocks, cumulative replays, timestamps and 30 local repetitions of the new suite passed on PostgreSQL 18.7. Development at 020 verified against the local install, including all 159 blocks. [Independent handoff and Sol test](#api-20-handoff-and-sol-test-2026-12-27). Six prior fixtures, 23 events, zero fighters.
-- **Production** — Main still at API 6 per live read. [Prior production deployment](#production-v06-deployment-completed-2026-12-26) and [QA](docs/qa-v06.md) remain the baseline. Retain the development and QA branches. No release tag.
-- **Authorization** — Standing documentation maintenance on main. The owner requested all audit corrections and extensions. Production approvals for 001 and 002–006 were consumed. No production authorization for 007 through 020. No player data, secrets or source books in Git. No workflow in the inspected tree.
-- **Pending external operations** — None known. Development migration committed and read back.
-- **Next** — Requested development work and handoff verified. No outstanding operations. During play read only Neon on dev-chat-rpg-v01 via `SELECT * FROM cairn.instant_start;`. Keep fixtures separate. Before any Main upgrade obtain explicit approval, verify 007 through 020 against the table below and retest the cumulative upgrade on an isolated branch.
+- **Verification** — 20 suites, 159 distinct blocks, cumulative replays, timestamps and 30 local repetitions of the new suite passed on PostgreSQL 18.7. Development at 020 verified against the local install, including all 159 blocks. [Independent handoff and Sol test](#api-20-handoff-and-sol-test-2026-12-27). Development has six prior fixtures, 23 events and zero fighters.
+- **Production** — [Fresh Main installation](#api-20-main-installation-2026-12-27) at API 20. Both entry points and migrations 001–020 verified. Zero campaigns, events and fighters at installation. The six historical fixtures belong to development. Keep development and QA separate from live play. No release tag.
+- **Authorization** — Standing documentation maintenance on main. The owner explicitly authorized a fresh Main install of 0.20 after removing the previous schema and requested a chat start command. Both operations are complete. This one-time approval and the earlier 001 and 002–006 approvals are consumed. No standing authorization for future production migrations or resets. No player data, secrets or source books in Git. No workflow in the inspected tree.
+- **Pending external operations** — None known. Production and chat command were read back.
+- **Next** — Use `Cairn Start` for play with the configured chat instructions. The chat reads `SELECT * FROM cairn.instant_start;` on Neon Main. No GitHub reads during play. Do not reinstall. Further work depends on player feedback or a new request. For development keep tests on an isolated branch and verify new changes before seeking any new production approval.
 
 <details>
-<summary>Verified migration blobs after API 6</summary>
+<summary>Verified Main installation blobs for API 20</summary>
 
 | File | Git blob |
 | --- | --- |
+| [001_core.sql](migrations/001_core.sql) | `c40fbf7ca846248cddca3060bf7007b8f8d9c462` |
+| [002_inventory_encounters.sql](migrations/002_inventory_encounters.sql) | `691ffa452e6abb525354e7e154f5903b5862bcf0` |
+| [003_world.sql](migrations/003_world.sql) | `af499afad5942c5f8ccf3a5cbb30750f2cce241e` |
+| [004_economy.sql](migrations/004_economy.sql) | `b2bf00220d28d38ab247fbadade394e1bd456be1` |
+| [005_time.sql](migrations/005_time.sql) | `b9f16e136924f7d62dda6d656d55d2373bad7e27` |
+| [006_lifecycle.sql](migrations/006_lifecycle.sql) | `ee905761c5d8b4654dbaffbbdfe1c33d2810058b` |
 | [007_integrity.sql](migrations/007_integrity.sql) | `feff496061a218204390c9879150e7ae352b1cc9` |
 | [008_play.sql](migrations/008_play.sql) | `e27ed2db78a4ca2e6d64eef9ac3ba7a39851039a` |
 | [009_pack.sql](migrations/009_pack.sql) | `7b23ac141382936c0ac643f855a4ab7f26dd53a1` |
@@ -414,3 +420,12 @@ Next, use the development startup path for an owner-requested game. Companions a
 - An independent cold start using GitHub alone at [461aa16](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/461aa16f388a9382a502244cd21c860ac545c2d6) recovered the active instructions, branch, central manifest, objective, implementation and verified deployment, resolved failures, permissions and next permitted action. All five handoff checks passed. The reader found a single live checkpoint and verified all 14 migration blobs 007–020 and the API 20 test blob. No unresolved contradictions.
 - With the short routing instruction, a fresh GPT-6.2 Sol reader on development queried only the entry point and the two Warden help topics. For “Cairn spielen” the reader asked only for difficulty and left all six fixtures alone. Readback still showed six campaigns, 23 events, zero fighters and zero preferences. Exact Instant UI behavior, the user's client configuration and long-term campaign balance remain outside these tests.
 - Delivered a German two-page follow-up report with links to the regression cases, a start instruction and a source archive outside Git. No release, CI run or migration on Main. Further production work requires separate authorization.
+
+### API 20 Main installation (2026-12-27)
+
+- The owner reported deleting the previous Cairn installation, explicitly requested 0.20 on Neon Main and authorized adding a chat start command. Confirmed the primary default branch, correct database and absence of the schema, migration ledger and Cairn objects. The previous API 6 baseline is historical. No existing game was replaced or imported.
+- Rechecked the central manifest v1.7, repository instructions, history and [source revision 334151a](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/334151a1a7f0b79b3b4e76c9a2da209d0c6d503a). Verified all 64 tracked files against the Git tree, including 001–020 and the recorded hashes for 007–020. No workflow. Repeated the isolated PostgreSQL 18.7 fresh install, per-version tests, cumulative regression and concurrent timestamp test. Repeated all 159 blocks on development with unchanged counts. No test campaigns or test suites were run on Main.
+- Used a PostgreSQL parser to preserve top-level SQL statements and function bodies, removing the individual file transaction wrappers for one atomic installation. Rehearsed the 452 statements on a second empty local database and the guarded transaction on a third. The transaction checked for a missing schema before creation and verified both entry points, the ordered migration ledger, empty game state and reference fingerprints before commit.
+- Main committed 001–020 in one transaction. Independent readback matched development and the local installation for 132 functions, 25 views, 15 user-defined triggers, five reference queries and five catalog tables. Confirmed all 20 backgrounds, 92 market entries, eight Warden topics and 11 Vald entries. Zero campaigns, events, fighters or difficulty settings. No changes to unrelated schemas or to QA.
+- Added the German start and resume commands in the owner's chat instructions. Verified the expected-head update and full readback there. A fresh GPT-6.2 Sol first-turn simulation using the new section queried Main, received API 20 with an empty directory and asked only for the difficulty. No writes. The chat must have the instructions loaded and Neon access. Client settings, the exact Instant UI and player acceptance were not verified.
+- Both operations completed. The one-time production authorization is consumed. The prior checks for development-only play have been superseded. No permission for another deployment is implied.
