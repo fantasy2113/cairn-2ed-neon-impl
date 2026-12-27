@@ -2,13 +2,33 @@
 
 ## Current continuation checkpoint
 
-- **Branch** — `fantasy2113/cairn-2ed-neon-impl` on `main`. Read the current SHA from Git. API 18 [commit 588c57b](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/588c57b987de2f098307d0a65efedf29ef257e8b) builds on [commit e51baa1](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/e51baa1fc46eac21bf6942f0f32979469747ead7). API 17 [commit 8bb6b1a](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/8bb6b1ac55696199441deee3b83aa830b9c8ca8d) builds on [commit 907c4f9](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/907c4f9a9d7efec1ccda946a9e84a7791a077936). API 16 [commit 17c3959](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/17c3959a5f4a0cb98ec4fda2ebd94bd1c838765d) builds on [commit 55fb471](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/55fb4711f2c5d04924b7f3ce1b74a5fe7ca72fb1). [API 15 at 49f74e5](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/49f74e5bea96a5c2cfe88c9d6d8be520f5a88479) builds on [cce14ad](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/cce14add6834b1a84a6d18cb2a3c127371c86bf7). [API 14 at 2f0ab20](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/2f0ab20b3e0887da445addfa2d4559d59d2c39a4) builds on [4687d7e](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/4687d7eb2482b6d9da62e6f65d9a8458b9bb0ecd). [API 13 at 6a0fbf6](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/6a0fbf6e6488b268e4fa7a7d0bf35c0a74648157) builds on [523e06b](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/523e06bbb2f1de35a2bdcf9ffc448b262ff09201). [API 12 at b58cef7](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/b58cef718fdaab100813fca86fe5fe92450cbea3) follows [API 11 at 6e05575](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/6e055754adb163a258ab18dce241d19f7140dd00). Migration blobs 007 `feff496061a218204390c9879150e7ae352b1cc9`, 008 `e27ed2db78a4ca2e6d64eef9ac3ba7a39851039a`, 009 `7b23ac141382936c0ac643f855a4ab7f26dd53a1`, 010 `0eaa1b197cccd30e57ffb6cfa58eae9fd70b9431`, 011 `b5b560bac14a9f540f25630bdf9bac78d43474b0`, 012 `d723efa6c21d5eb06c22fc18bfe25b5050b10678`, 013 `f744d7df1361cd53236449e4d7516857dab030b5`, 014 `aa1f1e09676e92f28bef9cdc7abb8ff268af6024`, 015 `43d745a48df993e1175eda1ce17fce759dcb6290`, 016 `38e9e1843923b754932ff9fa8cee3eab014f8cdf`, 017 `1464c2cb146f1c87e68db238080f346a7bdb23bd`, 018 `cb55126276a4a1a9049b72dc0534c9e8994ab871`.
+- **Branch** — `fantasy2113/cairn-2ed-neon-impl` on `main`. Read the current SHA from Git. [API 18 implementation](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/588c57b987de2f098307d0a65efedf29ef257e8b) and [development deployment record](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/cf67ba602fc56296621792a4704304d3feed7785).
 - **Goal** — Persistent German chat RPG playable by GPT-6.2 Sol Instant. Neon supplies rules and mechanical state. GitHub is for development. The owner requested automatic progress through 0.18. [API 18](docs/engine-v18.md) adds rule corrections, blast attacks and optional handbook prices.
-- **Verification** — [API 18 evidence](#api-18-implementation-2026-12-27). Local PostgreSQL 18.7 fresh install, replay across upgrades, cumulative suites and timestamp tests. [Development verification](#api-18-development-deployment-2026-12-27) on dev-chat-rpg-v01 at API 18 with 125 passing blocks. Six previous fixtures, 23 events, zero fighters. Exact Instant client, owner gameplay acceptance, balance and high load remain unverified.
+- **Verification** — [API 18 evidence](#api-18-implementation-2026-12-27). Local PostgreSQL 18.7 fresh install, replay across upgrades, cumulative suites and timestamp tests. [Development verification](#api-18-development-deployment-2026-12-27) on dev-chat-rpg-v01 at API 18 with 125 passing blocks. Six previous fixtures, 23 events, zero fighters. Exact Instant client, owner gameplay acceptance, balance and high load remain unverified. [Independent handoff](#api-18-handoff-check-2026-12-27) passed all five checks.
 - **Production** — Main still at API 6 per live read. [Prior production deployment](#production-v06-deployment-completed-2026-12-26) and [QA](docs/qa-v06.md) remain the baseline. Retain the development and QA branches. No release tag.
 - **Authorization** — Standing documentation maintenance on main. Production approvals for 001 and 002–006 were consumed. No production authorization for 007 through 018. No player data, secrets or source books in Git. No workflow in the inspected tree.
 - **Pending external operations** — None known. Development migration committed and read back.
-- **Next** — The requested automatic scope ends at 0.18. For an owner-requested game, use only Neon on dev-chat-rpg-v01, start with SELECT * FROM cairn.instant_start and ask which adventure. A longer owner playtest with Sol Instant is a possible later step. No 0.19 work or release is scheduled. Main remains at API 6. Before any Main upgrade obtain explicit approval, verify 007 through 018 and read Main ledger and baseline counts.
+- **Next** — The requested automatic scope ends at 0.18. For an owner-requested game, use only Neon on dev-chat-rpg-v01, start with `SELECT * FROM cairn.instant_start;` and ask which adventure. A longer owner playtest with Sol Instant is a possible later step. No 0.19 work or release is scheduled. Main remains at API 6. Before any Main upgrade obtain explicit approval, verify 007 through 018 and read Main ledger and baseline counts.
+
+<details>
+<summary>Verified migration blobs after API 6</summary>
+
+| File | Git blob |
+| --- | --- |
+| [007_integrity.sql](migrations/007_integrity.sql) | `feff496061a218204390c9879150e7ae352b1cc9` |
+| [008_play.sql](migrations/008_play.sql) | `e27ed2db78a4ca2e6d64eef9ac3ba7a39851039a` |
+| [009_pack.sql](migrations/009_pack.sql) | `7b23ac141382936c0ac643f855a4ab7f26dd53a1` |
+| [010_magic.sql](migrations/010_magic.sql) | `0eaa1b197cccd30e57ffb6cfa58eae9fd70b9431` |
+| [011_creation.sql](migrations/011_creation.sql) | `b5b560bac14a9f540f25630bdf9bac78d43474b0` |
+| [012_dungeon.sql](migrations/012_dungeon.sql) | `d723efa6c21d5eb06c22fc18bfe25b5050b10678` |
+| [013_wilderness.sql](migrations/013_wilderness.sql) | `f744d7df1361cd53236449e4d7516857dab030b5` |
+| [014_downtime.sql](migrations/014_downtime.sql) | `aa1f1e09676e92f28bef9cdc7abb8ff268af6024` |
+| [015_party.sql](migrations/015_party.sql) | `43d745a48df993e1175eda1ce17fce759dcb6290` |
+| [016_groups.sql](migrations/016_groups.sql) | `38e9e1843923b754932ff9fa8cee3eab014f8cdf` |
+| [017_powers.sql](migrations/017_powers.sql) | `1464c2cb146f1c87e68db238080f346a7bdb23bd` |
+| [018_edges.sql](migrations/018_edges.sql) | `cb55126276a4a1a9049b72dc0534c9e8994ab871` |
+
+</details>
 
 ## History
 
@@ -341,3 +361,9 @@ Next, use the development startup path for an owner-requested game. Companions a
 
 - Verified [commit 588c57b](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/588c57b987de2f098307d0a65efedf29ef257e8b) on main, complete Git tree and changed files, no workflow. Matched migration and tests to Git and the local dry run. Checked non-default development branch at API 17. Applied 22 statements with 11 new self-rolling-back blocks and two count checks in one transaction. Read back committed API 18 and migrations 001–018.
 - A separate transaction ran all 125 blocks across 18 suites and two checks. Previous suites used updated version assertions and suite 001 a rollback subtransaction. The six prior synthetic campaigns and 23 events remained. No fighters, allies or other test state persisted. No production migration or QA changes. Read-only Main verification returned API 6 with 001–006. The development entry point, 20 backgrounds and 20 handbook prices were read back. A separate GPT-6.2 Sol reader checked the updated game starter and five live German help topics with two read-only queries. A second local upgrade of the same API 17 battle confirmed unchanged turn and eight existing events, then accepted the explicit @ assignments for both attackers and returned the identical result at version 8 on retry. Actual Sol gameplay used isolated local fixtures. There was no separate Instant selector or owner play acceptance.
+
+### API 18 handoff check (2026-12-27)
+
+- A fresh reader used only the repository on main and the central manifest. The reader recovered [cf67ba6](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/cf67ba602fc56296621792a4704304d3feed7785) in eight GitHub reads, located the live checkpoint and checked the migration blob. No live database calls were needed for this review.
+- All five checks passed. The reader recovered the revision and instructions, owner goal and authorization boundaries, implementation and verified deployment evidence, issues and remaining test limits, and the next permitted action. Production remains at 006. No migration or external operation is pending.
+- The long revision list made the live checkpoint harder to scan. Kept the API 18 links at the top and moved the 12 unapplied production migration identities into a compact expandable table. Historical evidence remains intact. This is a documentation-only change with no CI workflow present.
