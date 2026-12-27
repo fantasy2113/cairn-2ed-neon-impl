@@ -2,13 +2,13 @@
 
 ## Current continuation checkpoint
 
-- **Branch** — `fantasy2113/cairn-2ed-neon-impl` on `main`. Read the current SHA from Git. [API 18 implementation](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/588c57b987de2f098307d0a65efedf29ef257e8b) and [development deployment record](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/cf67ba602fc56296621792a4704304d3feed7785).
-- **Goal** — Persistent German chat RPG playable by GPT-6.2 Sol Instant. Neon supplies rules and mechanical state. GitHub is for development. The owner requested automatic progress through 0.18. [API 18](docs/engine-v18.md) adds rule corrections, blast attacks and optional handbook prices.
-- **Verification** — [API 18 evidence](#api-18-implementation-2026-12-27). Local PostgreSQL 18.7 fresh install, replay across upgrades, cumulative suites and timestamp tests. [Development verification](#api-18-development-deployment-2026-12-27) on dev-chat-rpg-v01 at API 18 with 125 passing blocks. Six previous fixtures, 23 events, zero fighters. Exact Instant client, owner gameplay acceptance, balance and high load remain unverified. [Independent handoff](#api-18-handoff-check-2026-12-27) passed all five checks.
+- **Branch** — `fantasy2113/cairn-2ed-neon-impl` on `main`. Read the current SHA from Git. API 19 builds on [commit 2fc5835](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/2fc5835620f7820a6b42c6afd4361cc990faee08).
+- **Goal** — Persistent German chat RPG playable by GPT-6.2 Sol Instant. Neon supplies rules and mechanical state. GitHub is for development. The owner asked for automatic Warden guidance and a pre-game difficulty choice on Neon. [API 19](docs/engine-v19.md) adds German Warden guidance and a persistent difficulty choice per campaign.
+- **Verification** — [API 19 evidence](#api-19-implementation-2026-12-27). Local PostgreSQL 18.7 fresh install, replay across upgrades, cumulative suites and timestamp tests. Development last read at API 18. Six previous fixtures, 23 events, zero fighters. Exact Instant client, owner gameplay acceptance, balance and high load remain unverified.
 - **Production** — Main still at API 6 per live read. [Prior production deployment](#production-v06-deployment-completed-2026-12-26) and [QA](docs/qa-v06.md) remain the baseline. Retain the development and QA branches. No release tag.
-- **Authorization** — Standing documentation maintenance on main. Production approvals for 001 and 002–006 were consumed. No production authorization for 007 through 018. No player data, secrets or source books in Git. No workflow in the inspected tree.
-- **Pending external operations** — None known. Development migration committed and read back.
-- **Next** — The requested automatic scope ends at 0.18. For an owner-requested game, use only Neon on dev-chat-rpg-v01, start with `SELECT * FROM cairn.instant_start;` and ask which adventure. A longer owner playtest with Sol Instant is a possible later step. No 0.19 work or release is scheduled. Main remains at API 6. Before any Main upgrade obtain explicit approval, verify 007 through 018 and read Main ledger and baseline counts.
+- **Authorization** — Standing documentation maintenance on main. Production approvals for 001 and 002–006 were consumed. No production authorization for 007 through 019. No player data, secrets or source books in Git. No workflow in the inspected tree.
+- **Pending external operations** — No request in flight. Development deployment pending Git verification.
+- **Next** — Verify migration and tests against Git and local dry run, apply 019 with tests on non-default development branch dev-chat-rpg-v01 and check all suites and counts after commit. Main remains at API 6. Before any Main upgrade obtain explicit approval, verify 007 through 019 and read Main ledger and baseline counts.
 
 <details>
 <summary>Verified migration blobs after API 6</summary>
@@ -27,6 +27,7 @@
 | [016_groups.sql](migrations/016_groups.sql) | `38e9e1843923b754932ff9fa8cee3eab014f8cdf` |
 | [017_powers.sql](migrations/017_powers.sql) | `1464c2cb146f1c87e68db238080f346a7bdb23bd` |
 | [018_edges.sql](migrations/018_edges.sql) | `cb55126276a4a1a9049b72dc0534c9e8994ab871` |
+| [019_warden.sql](migrations/019_warden.sql) | `63bb262b6ad1481a06539f15a9bda1e7ed2d511b` |
 
 </details>
 
@@ -367,3 +368,10 @@ Next, use the development startup path for an owner-requested game. Companions a
 - A fresh reader used only the repository on main and the central manifest. The reader recovered [cf67ba6](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/cf67ba602fc56296621792a4704304d3feed7785) in eight GitHub reads, located the live checkpoint and checked the migration blob. No live database calls were needed for this review.
 - All five checks passed. The reader recovered the revision and instructions, owner goal and authorization boundaries, implementation and verified deployment evidence, issues and remaining test limits, and the next permitted action. Production remains at 006. No migration or external operation is pending.
 - The long revision list made the live checkpoint harder to scan. Kept the API 18 links at the top and moved the 12 unapplied production migration identities into a compact expandable table. Historical evidence remains intact. This is a documentation-only change with no CI workflow present.
+
+### API 19 implementation (2026-12-27)
+
+- Continued on main from [commit 2fc5835](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/2fc5835620f7820a6b42c6afd4361cc990faee08) for the owner’s follow-up after 0.18. Verified the central manifest on main (244f6f2), repository instructions, history and development API 18. The owner requested ChatGPT 6.2 Sol Instant as Warden, a conditional difficulty prompt and guidance based on the uploaded Player’s Guide. Adapted eight page-referenced topics into German. Added entry-point metadata, a guarded new-game path, a one-time version-checked campaign preference and turn guidance. The three levels are a narrative house rule. Legacy starts remain available. No unrelated schema or global instructions were modified. A fresh chat still needs a route to the database and a model chosen by the user.
+- Fresh GPT-6.2 Sol sessions against private local databases asked for difficulty before any write, resumed a hard draft at its pending equipment decision and accepted an explicit easy start. One response invented new clues during creation. Clarified both the startup instructions and origin help. A fresh retest respected the opening and waited for the unresolved choice. Also observed two concurrent sessions serialize matching and conflicting choices and block a new choice after closure. The model selector offered Sol without a separate Instant setting.
+- Local PostgreSQL 18.7 passed migrations 001–019, their tests, older suites against API 19, the two-session timestamp check and 30 runs of the new suite. Nine old results replayed through the upgrade. Combined dry run with 133 blocks left zero games and events.
+- Migration blob `63bb262b6ad1481a06539f15a9bda1e7ed2d511b`, tests `c271a9456bafb5761132279212e8f17fa415f025`. Pending development deployment. Production approvals remain consumed.

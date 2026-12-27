@@ -1,12 +1,12 @@
 # cairn-2ed-neon-impl
 
-## Chat RPG v0.18
+## Chat RPG v0.19
 
-A German-language chat RPG with PostgreSQL as the authoritative game state and ChatGPT as the narrator. The game uses original mechanics. API 7 adds optional attribute saves adapted from [Cairn 2e](https://cairnrpg.com/second-edition/) by Yochai Gal. See [rules, scope and attribution](docs/engine-v07.md). API 8 adds [single-opponent combat and a compact German interface](docs/engine-v08.md). API 9 adds [slot inventory, Fatigue, deprivation and camp](docs/engine-v09.md) for heroes using the combat profile. API 10 integrates [spellbooks, scrolls and relics](docs/engine-v10.md) with inventory and combat. API 11 adds [resumable character creation](docs/engine-v11.md) with all 20 backgrounds. API 12 adds [dungeon turns, light, panic and traps](docs/engine-v12.md). API 13 adds [wilderness watches, weather and orientation](docs/engine-v13.md). API 14 adds [downtime projects, research, training and relationships](docs/engine-v14.md). API 15 adds [hirelings, animal companions and shared attacks](docs/engine-v15.md). API 16 adds [multiple opponents and group morale](docs/engine-v16.md). API 17 adds [background powers, timed effects and consumable gear](docs/engine-v17.md). API 18 adds [rule corrections, blast attacks and optional handbook prices](docs/engine-v18.md). The earlier travel clock and market remain available.
+A German-language chat RPG with PostgreSQL as the authoritative game state and ChatGPT as the narrator. The game uses original mechanics. API 7 adds optional attribute saves adapted from [Cairn 2e](https://cairnrpg.com/second-edition/) by Yochai Gal. See [rules, scope and attribution](docs/engine-v07.md). API 8 adds [single-opponent combat and a compact German interface](docs/engine-v08.md). API 9 adds [slot inventory, Fatigue, deprivation and camp](docs/engine-v09.md) for heroes using the combat profile. API 10 integrates [spellbooks, scrolls and relics](docs/engine-v10.md) with inventory and combat. API 11 adds [resumable character creation](docs/engine-v11.md) with all 20 backgrounds. API 12 adds [dungeon turns, light, panic and traps](docs/engine-v12.md). API 13 adds [wilderness watches, weather and orientation](docs/engine-v13.md). API 14 adds [downtime projects, research, training and relationships](docs/engine-v14.md). API 15 adds [hirelings, animal companions and shared attacks](docs/engine-v15.md). API 16 adds [multiple opponents and group morale](docs/engine-v16.md). API 17 adds [background powers, timed effects and consumable gear](docs/engine-v17.md). API 18 adds [rule corrections, blast attacks and optional handbook prices](docs/engine-v18.md). API 19 adds [German Warden guidance and a persistent difficulty choice per campaign](docs/engine-v19.md). The earlier travel clock and market remain available.
 
 ## Setup
 
-For a new installation, apply migrations 001 through 018 in order, exactly once each, to the dedicated `cairn` schema (tested on Neon). The owner's Neon Main remains at 006. The development branch runs 018. See the [checkpoint](DEVELOPMENT.md#current-continuation-checkpoint) for migration status. Do not repeat applied migrations or upgrade Main without separate approval. No extensions or application server required. Existing unrelated schemas are not touched. Use `bash tests/parallel.sh` with PostgreSQL 18 tools for an isolated local test. On Neon, run tests only on an isolated development or QA branch.
+For a new installation, apply migrations 001 through 019 in order, exactly once each, to the dedicated `cairn` schema (tested on Neon). The owner's Neon Main remains at 006. The development branch runs 018. See the [checkpoint](DEVELOPMENT.md#current-continuation-checkpoint) for migration status. Do not repeat applied migrations or upgrade Main without separate approval. No extensions or application server required. Existing unrelated schemas are not touched. Use `bash tests/parallel.sh` with PostgreSQL 18 tools for an isolated local test. On Neon, run tests only on an isolated development or QA branch.
 
 ## Chat runtime
 
@@ -22,7 +22,9 @@ The full entry point remains available across versions.
 SELECT * FROM cairn.start_context;
 ```
 
-On API 11+ read `SELECT cairn.play_help('herkunft');` for a new game. Agree on the scene and a chosen or random background. Use `begin`, follow `turn.next` for choices, then confirm with `finish`. Read `cairn.character_sheet(id)` for the full character. The player chooses what to leave behind and whether to swap two scores.
+On API 19+ use [the German Warden entry point](docs/engine-v19.md). The chat needs a one-time project instruction that points to the appropriate Neon database and requests the first query. Use `abenteuer` after confirming the difficulty.
+
+On APIs 11–18 read `SELECT cairn.play_help('herkunft');` for a new game. Agree on the scene and a chosen or random background. Use `begin`, follow `turn.next` for choices, then confirm with `finish`. Read `cairn.character_sheet(id)` for the full character. The player chooses what to leave behind and whether to swap two scores.
 
 ### Original 2d6 path
 
@@ -90,6 +92,10 @@ The [play interface](docs/engine-v08.md) returns one current turn and a compact 
 ## v0.9
 
 After `ready`, check `turn.pack`. The hero has ten slots including a six-slot backpack. Full inventory reduces HP to zero. A forced loss waits for player input and survives chat changes. `SELECT cairn.play_help('gepäck');` explains recovery, ration costs and time. See [engine v0.9](docs/engine-v09.md), [migration 009](migrations/009_pack.sql) and [tests](tests/009_pack.sql).
+
+## v0.19
+
+Read `cairn.play_help('spielleiter')` and `cairn.play_help('schwierigkeit')`. Ask for Leicht, Mittel or Hart before a new adventure only when unspecified. Use `abenteuer` with the level in `difficulty` after the player agrees on title, scene and background. On resume follow `turn.warden` and `turn.next`. Only for a missing level use `cairn.choose_difficulty` after the player's choice. Levels guide narration. Keep all rolls and costs unchanged. See [engine v0.19](docs/engine-v19.md), [migration 019](migrations/019_warden.sql) and [tests](tests/019_warden.sql).
 
 ## v0.18
 
