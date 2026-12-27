@@ -5,7 +5,7 @@
 - **Branch** — `fantasy2113/cairn-2ed-neon-impl` on `main`. Read the current SHA from Git. [API 20 implementation](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/783ac92febf1d2c0eb82fb667940fb85e88aea2e) and [development deployment](#api-20-development-deployment-2026-12-27).
 - **Goal** — Persistent German play with ChatGPT 6.2 Sol Instant as Warden. Neon supplies rules and mechanical state. GitHub is for development. [API 20](docs/engine-v20.md) addresses the Player’s Guide audit.
 - **Verification** — 20 suites, 159 distinct blocks, cumulative replays, timestamps and 30 local repetitions of the new suite passed on PostgreSQL 18.7. Development at 020 verified against the local install, including all 159 blocks. [Independent handoff and Sol test](#api-20-handoff-and-sol-test-2026-12-27). Development has six prior fixtures, 23 events and zero fighters.
-- **Production** — [Fresh Main installation](#api-20-main-installation-2026-12-27) at API 20. Both entry points and migrations 001–020 verified. Zero campaigns, events and fighters at installation. The six historical fixtures belong to development. Keep development and QA separate from live play. No release tag.
+- **Production** — [Fresh Main installation](#api-20-main-installation-2026-12-27) at API 20. Both entry points and migrations 001–020 verified. [Independent Main handoff](#main-020-handoff-2026-12-27). Zero campaigns, events and fighters at installation. The six historical fixtures belong to development. Keep development and QA separate from live play. No release tag.
 - **Authorization** — Standing documentation maintenance on main. The owner explicitly authorized a fresh Main install of 0.20 after removing the previous schema and requested a chat start command. Both operations are complete. This one-time approval and the earlier 001 and 002–006 approvals are consumed. No standing authorization for future production migrations or resets. No player data, secrets or source books in Git. No workflow in the inspected tree.
 - **Pending external operations** — None known. Production and chat command were read back.
 - **Next** — Use `Cairn Start` for play with the configured chat instructions. The chat reads `SELECT * FROM cairn.instant_start;` on Neon Main. No GitHub reads during play. Do not reinstall. Further work depends on player feedback or a new request. For development keep tests on an isolated branch and verify new changes before seeking any new production approval.
@@ -429,3 +429,15 @@ Next, use the development startup path for an owner-requested game. Companions a
 - Main committed 001–020 in one transaction. Independent readback matched development and the local installation for 132 functions, 25 views, 15 user-defined triggers, five reference queries and five catalog tables. Confirmed all 20 backgrounds, 92 market entries, eight Warden topics and 11 Vald entries. Zero campaigns, events, fighters or difficulty settings. No changes to unrelated schemas or to QA.
 - Added the German start and resume commands in the owner's chat instructions. Verified the expected-head update and full readback there. A fresh GPT-6.2 Sol first-turn simulation using the new section queried Main, received API 20 with an empty directory and asked only for the difficulty. No writes. The chat must have the instructions loaded and Neon access. Client settings, the exact Instant UI and player acceptance were not verified.
 - Both operations completed. The one-time production authorization is consumed. The prior checks for development-only play have been superseded. No permission for another deployment is implied.
+
+### Main 020 handoff (2026-12-27)
+
+A fresh independent GitHub reader at [19c5228](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/19c522807dfd826e5f505957b05b66a10a9df830) passed all five checks without access to earlier conversation context or live data.
+
+1. Passed. The reader located the branch, repository instructions, central manifest v1.7 and the single current checkpoint.
+2. Passed. The reader recovered the German game, intended Sol narrator and Neon state model.
+3. Passed. The reader distinguished the development tests from the verified empty Main installation and matched all 20 migration blobs to their source.
+4. Passed. No outstanding operations or unused production approvals. Client behavior, player acceptance and long-term balance remain unverified.
+5. Passed. The next step is play through the configured chat. Further production work requires new authorization.
+
+The GitHub fetch returned the full log. The reader focused on the checkpoint and recent evidence, recognized the superseded deployment and avoided duplicate migrations, tests or questions. No contradictions found.
