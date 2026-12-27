@@ -28,7 +28,7 @@ client=(env -i "PATH=$PATH" "HOME=$work" "PGHOST=$work" PGPORT=5432
         PGUSER=tester PGDATABASE=postgres psql -X -qw -v ON_ERROR_STOP=1)
 
 # Each regression file checks its own API version. Run it before upgrading again.
-for version in 0{01..16}; do
+for version in 0{01..17}; do
   for directory in migrations tests; do
     files=("$directory"/"${version}"_*.sql)
     if [[ ${#files[@]} != 1 || ! -f "${files[0]}" ]]; then
@@ -42,9 +42,9 @@ done
 
 # The previous suites also exercise the current API. Substitute only their
 # version assertion in the pipeline, leaving the original test files intact.
-for test in tests/00[1-9]_*.sql tests/01[012345]_*.sql; do
-  echo "Regression on API 16: $test"
-  sed -E 's/(api_version FROM cairn\.(start_context|instant_start)\))<>([2-9]|1[012345])/\1<>16/g; s/(api_version FROM cairn\.start_context\)) IS DISTINCT FROM 7/\1 IS DISTINCT FROM 16/g' "$test" | "${client[@]}"
+for test in tests/00[1-9]_*.sql tests/01[0123456]_*.sql; do
+  echo "Regression on API 17: $test"
+  sed -E 's/(api_version FROM cairn\.(start_context|instant_start)\))<>([2-9]|1[0123456])/\1<>17/g; s/(api_version FROM cairn\.start_context\)) IS DISTINCT FROM 7/\1 IS DISTINCT FROM 17/g' "$test" | "${client[@]}"
 done
 
 # Session A starts first. Its synchronous child B creates and commits the
@@ -72,4 +72,4 @@ BEGIN
   END IF;
 END $$;
 SQL
-echo 'Passed migrations and tests 001–016 and the two-session timestamp regression.'
+echo 'Passed migrations and tests 001–017 and the two-session timestamp regression.'
