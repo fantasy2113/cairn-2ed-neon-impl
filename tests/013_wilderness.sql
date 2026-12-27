@@ -796,7 +796,8 @@ BEGIN
         RAISE SQLSTATE 'PJ13I' USING MESSAGE='bypass '||bad.kind;
       EXCEPTION WHEN raise_exception THEN NULL; END;
     END LOOP;
-    z := cairn.play(cid,12,'watch','Night','{"action":"travel"}');
+    z := cairn.play(cid,12,'watch','Night',CASE WHEN (SELECT api_version FROM cairn.instant_start)>=20
+      THEN '{"action":"travel","night_delay":0}'::jsonb ELSE '{"action":"travel"}'::jsonb END);
     IF (z->'turn' @> '{"place":"Port","pack":{"fatigue":0,"needs":[]},"wild":{"slept_day":1,"day":2}}') IS NOT TRUE
        OR jsonb_array_length(z#>'{turn,wild,pending}')<>2 THEN RAISE EXCEPTION 'did not count earlier camp'; END IF;
     RAISE SQLSTATE 'PJ13J' USING MESSAGE='rollback';

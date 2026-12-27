@@ -444,7 +444,7 @@ DECLARE
 BEGIN
   BEGIN
     PERFORM cairn.play(cid,-1,'begin','Road','{"name":"Boundary","background":11}');
-    SELECT cairn.prepare_kit(data,'["kit_schelmgeist","tent","tent","tent","tent","torch"]')
+    SELECT cairn.prepare_kit(data||'{"bonds":[]}'::jsonb,'["kit_schelmgeist","tent","tent","tent","tent","torch"]')
       INTO STRICT d FROM cairn.character_origins WHERE campaign_id=cid;
     UPDATE cairn.character_origins SET data=d WHERE campaign_id=cid;
     BEGIN

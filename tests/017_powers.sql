@@ -290,7 +290,7 @@ BEGIN
       EXCEPTION WHEN raise_exception THEN NULL; END;
       lines := lines+1;
     END LOOP;
-    IF lines<>70 THEN RAISE EXCEPTION 'incomplete use catalog'; END IF;
+    IF lines<>(CASE WHEN (SELECT api_version FROM cairn.instant_start)>=20 THEN 71 ELSE 70 END) THEN RAISE EXCEPTION 'incomplete use catalog'; END IF;
     RAISE SQLSTATE 'PW17C' USING MESSAGE='rollback';
   EXCEPTION WHEN SQLSTATE 'PW17C' THEN NULL;
   END;
