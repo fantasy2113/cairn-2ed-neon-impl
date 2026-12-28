@@ -5,13 +5,13 @@
 - **Branch** — `fantasy2113/cairn-2ed-neon-impl` on `main`. Read the current SHA from Git. [API 21 implementation](#api-21-implementation-2026-12-28) follows the [API 20 Main installation](#api-20-main-installation-2026-12-27).
 - **Goal** — Persistent German play with ChatGPT 6.2 Sol Instant as Warden. Neon supplies rules and mechanical state. [API 21](docs/engine-v21.md) handles six reported play cases. No prior choice or reward is automatically applied.
 - **Verification** — 21 suites, 168 distinct blocks, cumulative replays, timestamps, 30 local repetitions of the new suite, a populated upgrade and a combined deployment dry run passed on PostgreSQL 18.7. Migration blob `9dba5601cf9d131208216835ff8b4e14b17c896a`, suite `4f9c65a2d884fe92cbe7277eec3d469646c53d34`.
-- **Production** — Neon Main verified at API 20. Production is separate from tests. Keep development and QA. No release tag.
-- **Authorization** — Standing documentation maintenance on main. The owner asked for solutions to reported play problems. Earlier Main installation approvals were consumed. No production authorization for 021. No player data, secrets or source books in Git. No workflow in the inspected tree.
-- **Pending external operations** — Development migration 021 awaiting Git verification and deployment.
-- **Next** — Verify the implementation commit and blobs, deploy 021 to dev-chat-rpg-v01 only, run all suites there, then seek separate production approval. For play read Main via `SELECT * FROM cairn.instant_start;`. Do not repeat prior decisions.
+- **Production** — [API 21 on Main and development](#api-21-development-and-main-deployment-2026-12-28) from [d9c56ef](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/d9c56ef88c5182a1047e39238c6b4ce57b588d8c). The 168 blocks passed on development. Verified Main readback and preservation of existing games. Keep development and QA separate. No release tag.
+- **Authorization** — Standing documentation maintenance on main. After development checks the owner explicitly authorized 0.21 on Main. This one-time approval and earlier production approvals are consumed. No authority for future upgrades, resets or retroactive player actions. No player data or source books in Git. No workflow in the inspected tree.
+- **Pending external operations** — None known. Both branches verified.
+- **Next** — Use `Cairn Start` or `Cairn fortsetzen` in the configured chat. For play read Main via `SELECT * FROM cairn.instant_start;` and the selected turn. Do not book superseded choices or replay earlier gifts. Additional development depends on feedback. Test future changes in isolation before requesting any new production approval.
 
 <details>
-<summary>Verified Main installation blobs for API 20</summary>
+<summary>Verified Main installation blobs for API 21</summary>
 
 | File | Git blob |
 | --- | --- |
@@ -35,6 +35,7 @@
 | [018_edges.sql](migrations/018_edges.sql) | `cb55126276a4a1a9049b72dc0534c9e8994ab871` |
 | [019_warden.sql](migrations/019_warden.sql) | `63bb262b6ad1481a06539f15a9bda1e7ed2d511b` |
 | [020_full.sql](migrations/020_full.sql) | `add4e3292818d3449436d1e6276e68ce63152840` |
+| [021_play_reports.sql](migrations/021_play_reports.sql) | `9dba5601cf9d131208216835ff8b4e14b17c896a` |
 
 </details>
 
@@ -448,3 +449,11 @@ The GitHub fetch returned the full log. The reader focused on the checkpoint and
 - Food was stored outside the ordinary item catalog and the release path expected a forced loss. Added explicit meal counts and voluntary bundles, retaining the existing forced-release rules. Both medical dressings and the Naiad item rejected narrative targets. Added optional targets, water and personal bond validation, one-use checks and separate dungeon follow-up guidance. A scene does not advance the game clock. Added short local walks and minute-based travel links. A late reward already required a registered position. Added placement hints, a visible map key and gift instructions. Kept prior events and claims intact. See [the API guide](docs/engine-v21.md) for action data and limits.
 - Local PostgreSQL 18.7 passed 001–021 and their suites, cumulative tests against 021, the two-client timestamp check and 30 runs of the nine new blocks. A populated synthetic 020 upgrade preserved the campaign, prior events, nine historical command results, paid reward and spent favour, and allowed continued travel on an existing link. A local deployment harness initially rewrote the current version assertion as 211. Excluded the current suite from substitution and reran the combined dry run successfully with 26 statements and all 168 blocks. No tests on production.
 - Verified migration blob `9dba5601cf9d131208216835ff8b4e14b17c896a` and suite `4f9c65a2d884fe92cbe7277eec3d469646c53d34`. Historical migrations and SQL tests remain unchanged. Production updates and any retroactive game actions are outside this batch.
+
+### API 21 development and Main deployment (2026-12-28)
+
+- Verified [d9c56ef](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/d9c56ef88c5182a1047e39238c6b4ce57b588d8c), all changed files and the full Git tree after an expected-head update. SQL matched the dry run. The non-default development branch was at 020 before the transaction. Applied 26 statements plus nine self-rolling-back blocks and two checks, then ran all 168 blocks and two checks in another transaction. Verified 001–021 and no fixture count changes. No QA changes.
+- A fresh GPT-6.2 Sol reader used only the development startup and help queries. It identified the separate food amounts, medical and Naiad target forms, water requirement, dungeon turn ordering, 30-minute route and initial position and payment checks. The exact Instant client and player acceptance remain unverified.
+- After those development checks the owner approved an in-place Main installation. Preflight confirmed the expected production branch, ledger and schema against local 020. Tested the guarded transaction on a populated local database. A local validation query initially confused a table alias with a column name. After correction the guarded rehearsal preserved all prior records and historical replays.
+- Installed only the verified 021 migration on Main with a short lock timeout, preconditions and postconditions in one transaction. Compared all pre-existing table contents except the migration ledger and the new minute columns inside the transaction. Verified zero initialization of the new offsets and the new ledger entry. No play calls, retrospective deductions or test fixtures on Main. The first client read after commit returned an incomplete response. A fresh read confirmed API 21 and all migrations. No repeat deployment.
+- Main and development matched the verified local definition and help checks across 133 functions, 25 views, 15 user triggers, 244 table columns, startup instructions and topic texts. Subsequent read-only checks confirmed existing campaign state and the new instructions. One-time production approval consumed. Historical installation instructions for 020 are superseded.

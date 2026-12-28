@@ -6,7 +6,7 @@ A German-language chat RPG with PostgreSQL as the authoritative game state and C
 
 ## Setup
 
-For a new installation, apply migrations 001 through 021 in order, exactly once each, to the dedicated `cairn` schema (tested on Neon). The owner's Neon Main and development branch both run 020. Live play uses Main. See the [checkpoint](DEVELOPMENT.md#current-continuation-checkpoint) for migration status. Do not repeat applied migrations or upgrade Main without separate approval. No extensions or application server required. Existing unrelated schemas are not touched. Use `bash tests/parallel.sh` with PostgreSQL 18 tools for an isolated local test. On Neon, run tests only on an isolated development or QA branch.
+For a new installation, apply migrations 001 through 021 in order, exactly once each, to the dedicated `cairn` schema (tested on Neon). The owner's Neon Main and development branch both run 021. Live play uses Main. See the [checkpoint](DEVELOPMENT.md#current-continuation-checkpoint) for migration status. Do not repeat applied migrations or upgrade Main without separate approval. No extensions or application server required. Existing unrelated schemas are not touched. Use `bash tests/parallel.sh` with PostgreSQL 18 tools for an isolated local test. On Neon, run tests only on an isolated development or QA branch.
 
 ## Chat runtime
 
@@ -57,7 +57,7 @@ Read campaign snapshots via `cairn.campaign_context`; full history via `cairn.ev
 
 ## Status
 
-Core v0.1: versioned state, command idempotency, logged dice, scene persistence, basic resource costs and oracle. The narrator adjudicates when a roll is needed and what is fictionally possible. Versions 0.2–0.21 extend the core game. Neon Main runs the complete 020 installation. This is intended for single-user play via a trusted database connection; multi-user authorization is not implemented.
+Core v0.1: versioned state, command idempotency, logged dice, scene persistence, basic resource costs and oracle. The narrator adjudicates when a roll is needed and what is fictionally possible. Versions 0.2–0.21 extend the core game. Neon Main runs the complete 021 installation. This is intended for single-user play via a trusted database connection; multi-user authorization is not implemented.
 
 ## Development continuity
 
@@ -144,6 +144,10 @@ Character creation covers 200 names, 240 background results, traits, age, bonds,
 Read `SELECT cairn.play_help('magie');` on API 10. The German magic catalog has six spellbooks, two scrolls and eight relics. `turn.magic` lists individual possessions, charges and conditions. A cast resolves any declared WIL risk, item costs, Fatigue and the opponent's response together. The narrator establishes fictional effects. See [engine v0.10](docs/engine-v10.md), [migration 010](migrations/010_magic.sql) and [tests](tests/010_magic.sql).
 
 ## QA status
+
+[Version 0.21](DEVELOPMENT.md#api-21-development-and-main-deployment-2026-12-28) passed 168 blocks on development and a populated local upgrade. Main was upgraded in place with transactional data retention checks. A read-only check confirmed API 21, user-facing guidance and the existing campaign state.
+
+### Historical 0.20 verification
 
 The [0.20 Main installation](DEVELOPMENT.md#api-20-main-installation-2026-12-27) was verified after a fresh deployment. All 159 blocks passed on development. Main started with zero campaigns. The start command was tested through a read-only first turn.
 
