@@ -2,13 +2,13 @@
 
 ## Current continuation checkpoint
 
-- **Branch** — `fantasy2113/cairn-2ed-neon-impl` on `main`. Read the current SHA from Git. [API 20 implementation](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/783ac92febf1d2c0eb82fb667940fb85e88aea2e) and [development deployment](#api-20-development-deployment-2026-12-27).
-- **Goal** — Persistent German play with ChatGPT 6.2 Sol Instant as Warden. Neon supplies rules and mechanical state. GitHub is for development. [API 20](docs/engine-v20.md) addresses the Player’s Guide audit.
-- **Verification** — 20 suites, 159 distinct blocks, cumulative replays, timestamps and 30 local repetitions of the new suite passed on PostgreSQL 18.7. Development at 020 verified against the local install, including all 159 blocks. [Independent handoff and Sol test](#api-20-handoff-and-sol-test-2026-12-27). Development has six prior fixtures, 23 events and zero fighters.
-- **Production** — [Fresh Main installation](#api-20-main-installation-2026-12-27) at API 20. Both entry points and migrations 001–020 verified. [Independent Main handoff](#main-020-handoff-2026-12-27). Zero campaigns, events and fighters at installation. The six historical fixtures belong to development. Keep development and QA separate from live play. No release tag.
-- **Authorization** — Standing documentation maintenance on main. The owner explicitly authorized a fresh Main install of 0.20 after removing the previous schema and requested a chat start command. Both operations are complete. This one-time approval and the earlier 001 and 002–006 approvals are consumed. No standing authorization for future production migrations or resets. No player data, secrets or source books in Git. No workflow in the inspected tree.
-- **Pending external operations** — None known. Production and chat command were read back.
-- **Next** — Use `Cairn Start` for play with the configured chat instructions. The chat reads `SELECT * FROM cairn.instant_start;` on Neon Main. No GitHub reads during play. Do not reinstall. Further work depends on player feedback or a new request. For development keep tests on an isolated branch and verify new changes before seeking any new production approval.
+- **Branch** — `fantasy2113/cairn-2ed-neon-impl` on `main`. Read the current SHA from Git. [API 21 implementation](#api-21-implementation-2026-12-28) follows the [API 20 Main installation](#api-20-main-installation-2026-12-27).
+- **Goal** — Persistent German play with ChatGPT 6.2 Sol Instant as Warden. Neon supplies rules and mechanical state. [API 21](docs/engine-v21.md) handles six reported play cases. No prior choice or reward is automatically applied.
+- **Verification** — 21 suites, 168 distinct blocks, cumulative replays, timestamps, 30 local repetitions of the new suite, a populated upgrade and a combined deployment dry run passed on PostgreSQL 18.7. Migration blob `9dba5601cf9d131208216835ff8b4e14b17c896a`, suite `4f9c65a2d884fe92cbe7277eec3d469646c53d34`.
+- **Production** — Neon Main verified at API 20. Production is separate from tests. Keep development and QA. No release tag.
+- **Authorization** — Standing documentation maintenance on main. The owner asked for solutions to reported play problems. Earlier Main installation approvals were consumed. No production authorization for 021. No player data, secrets or source books in Git. No workflow in the inspected tree.
+- **Pending external operations** — Development migration 021 awaiting Git verification and deployment.
+- **Next** — Verify the implementation commit and blobs, deploy 021 to dev-chat-rpg-v01 only, run all suites there, then seek separate production approval. For play read Main via `SELECT * FROM cairn.instant_start;`. Do not repeat prior decisions.
 
 <details>
 <summary>Verified Main installation blobs for API 20</summary>
@@ -441,3 +441,10 @@ A fresh independent GitHub reader at [19c5228](https://github.com/fantasy2113/ca
 5. Passed. The next step is play through the configured chat. Further production work requires new authorization.
 
 The GitHub fetch returned the full log. The reader focused on the checkpoint and recent evidence, recognized the superseded deployment and avoided duplicate migrations, tests or questions. No contradictions found.
+
+### API 21 implementation (2026-12-28)
+
+- Started on [86679ab](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/86679ab2985ce5718624a911680cbaa56c53f02a) after the owner requested solutions for problems encountered during play. Read the central manifest v1.7, instructions, prior checkpoint, latest commits and relevant reports. Verified the complete source tree. No prior pending operations. Both databases began on API 20.
+- Food was stored outside the ordinary item catalog and the release path expected a forced loss. Added explicit meal counts and voluntary bundles, retaining the existing forced-release rules. Both medical dressings and the Naiad item rejected narrative targets. Added optional targets, water and personal bond validation, one-use checks and separate dungeon follow-up guidance. A scene does not advance the game clock. Added short local walks and minute-based travel links. A late reward already required a registered position. Added placement hints, a visible map key and gift instructions. Kept prior events and claims intact. See [the API guide](docs/engine-v21.md) for action data and limits.
+- Local PostgreSQL 18.7 passed 001–021 and their suites, cumulative tests against 021, the two-client timestamp check and 30 runs of the nine new blocks. A populated synthetic 020 upgrade preserved the campaign, prior events, nine historical command results, paid reward and spent favour, and allowed continued travel on an existing link. A local deployment harness initially rewrote the current version assertion as 211. Excluded the current suite from substitution and reran the combined dry run successfully with 26 statements and all 168 blocks. No tests on production.
+- Verified migration blob `9dba5601cf9d131208216835ff8b4e14b17c896a` and suite `4f9c65a2d884fe92cbe7277eec3d469646c53d34`. Historical migrations and SQL tests remain unchanged. Production updates and any retroactive game actions are outside this batch.

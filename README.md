@@ -1,12 +1,12 @@
 # cairn-2ed-neon-impl
 
-## Chat RPG v0.20
+## Chat RPG v0.21
 
-A German-language chat RPG with PostgreSQL as the authoritative game state and ChatGPT as the narrator. The game uses original mechanics. API 7 adds optional attribute saves adapted from [Cairn 2e](https://cairnrpg.com/second-edition/) by Yochai Gal. See [rules, scope and attribution](docs/engine-v07.md). API 8 adds [single-opponent combat and a compact German interface](docs/engine-v08.md). API 9 adds [slot inventory, Fatigue, deprivation and camp](docs/engine-v09.md) for heroes using the combat profile. API 10 integrates [spellbooks, scrolls and relics](docs/engine-v10.md) with inventory and combat. API 11 adds [resumable character creation](docs/engine-v11.md) with all 20 backgrounds. API 12 adds [dungeon turns, light, panic and traps](docs/engine-v12.md). API 13 adds [wilderness watches, weather and orientation](docs/engine-v13.md). API 14 adds [downtime projects, research, training and relationships](docs/engine-v14.md). API 15 adds [hirelings, animal companions and shared attacks](docs/engine-v15.md). API 16 adds [multiple opponents and group morale](docs/engine-v16.md). API 17 adds [background powers, timed effects and consumable gear](docs/engine-v17.md). API 18 adds [rule corrections, blast attacks and optional handbook prices](docs/engine-v18.md). API 19 adds [German Warden guidance and a persistent difficulty choice per campaign](docs/engine-v19.md). API 20 adds [guide corrections, forms, vows, vehicles, battle and split travel](docs/engine-v20.md). The earlier travel clock and market remain available.
+A German-language chat RPG with PostgreSQL as the authoritative game state and ChatGPT as the narrator. The game uses original mechanics. API 7 adds optional attribute saves adapted from [Cairn 2e](https://cairnrpg.com/second-edition/) by Yochai Gal. See [rules, scope and attribution](docs/engine-v07.md). API 8 adds [single-opponent combat and a compact German interface](docs/engine-v08.md). API 9 adds [slot inventory, Fatigue, deprivation and camp](docs/engine-v09.md) for heroes using the combat profile. API 10 integrates [spellbooks, scrolls and relics](docs/engine-v10.md) with inventory and combat. API 11 adds [resumable character creation](docs/engine-v11.md) with all 20 backgrounds. API 12 adds [dungeon turns, light, panic and traps](docs/engine-v12.md). API 13 adds [wilderness watches, weather and orientation](docs/engine-v13.md). API 14 adds [downtime projects, research, training and relationships](docs/engine-v14.md). API 15 adds [hirelings, animal companions and shared attacks](docs/engine-v15.md). API 16 adds [multiple opponents and group morale](docs/engine-v16.md). API 17 adds [background powers, timed effects and consumable gear](docs/engine-v17.md). API 18 adds [rule corrections, blast attacks and optional handbook prices](docs/engine-v18.md). API 19 adds [German Warden guidance and a persistent difficulty choice per campaign](docs/engine-v19.md). API 20 adds [guide corrections, forms, vows, vehicles, battle and split travel](docs/engine-v20.md). API 21 adds [short journeys, voluntary gifts and improved Warden guidance](docs/engine-v21.md). The earlier travel clock and market remain available.
 
 ## Setup
 
-For a new installation, apply migrations 001 through 020 in order, exactly once each, to the dedicated `cairn` schema (tested on Neon). The owner's Neon Main and development branch both run 020. Live play uses Main. See the [checkpoint](DEVELOPMENT.md#current-continuation-checkpoint) for migration status. Do not repeat applied migrations or upgrade Main without separate approval. No extensions or application server required. Existing unrelated schemas are not touched. Use `bash tests/parallel.sh` with PostgreSQL 18 tools for an isolated local test. On Neon, run tests only on an isolated development or QA branch.
+For a new installation, apply migrations 001 through 021 in order, exactly once each, to the dedicated `cairn` schema (tested on Neon). The owner's Neon Main and development branch both run 020. Live play uses Main. See the [checkpoint](DEVELOPMENT.md#current-continuation-checkpoint) for migration status. Do not repeat applied migrations or upgrade Main without separate approval. No extensions or application server required. Existing unrelated schemas are not touched. Use `bash tests/parallel.sh` with PostgreSQL 18 tools for an isolated local test. On Neon, run tests only on an isolated development or QA branch.
 
 ## Chat runtime
 
@@ -57,7 +57,7 @@ Read campaign snapshots via `cairn.campaign_context`; full history via `cairn.ev
 
 ## Status
 
-Core v0.1: versioned state, command idempotency, logged dice, scene persistence, basic resource costs and oracle. The narrator adjudicates when a roll is needed and what is fictionally possible. Versions 0.2–0.20 extend the core game. Neon Main runs the complete 020 installation. This is intended for single-user play via a trusted database connection; multi-user authorization is not implemented.
+Core v0.1: versioned state, command idempotency, logged dice, scene persistence, basic resource costs and oracle. The narrator adjudicates when a roll is needed and what is fictionally possible. Versions 0.2–0.21 extend the core game. Neon Main runs the complete 020 installation. This is intended for single-user play via a trusted database connection; multi-user authorization is not implemented.
 
 ## Development continuity
 
@@ -94,6 +94,10 @@ The [play interface](docs/engine-v08.md) returns one current turn and a compact 
 ## v0.9
 
 After `ready`, check `turn.pack`. The hero has ten slots including a six-slot backpack. Full inventory reduces HP to zero. A forced loss waits for player input and survives chat changes. `SELECT cairn.play_help('gepäck');` explains recovery, ration costs and time. See [engine v0.9](docs/engine-v09.md), [migration 009](migrations/009_pack.sql) and [tests](tests/009_pack.sql).
+
+## v0.21
+
+Use the [API 21 guide](docs/engine-v21.md). New German help topics include `kurzweg`, `rationen`, `verband`, `silbermoos` and `zuwendung`. Follow the current turn when resuming an old adventure. Never apply an old failed request automatically.
 
 ## v0.20
 
