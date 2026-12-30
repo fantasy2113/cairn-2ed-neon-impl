@@ -1,12 +1,16 @@
 # cairn-2ed-neon-impl
 
-## Chat RPG v0.21
+## Chat RPG v0.22
+
+[API 22](docs/engine-v22.md) adds confirmed actions for food, trade and inventory. Ask the database for local options, show the exact preview and execute the chosen quote only after the player agrees.
 
 A German-language chat RPG with PostgreSQL as the authoritative game state and ChatGPT as the narrator. The game uses original mechanics. API 7 adds optional attribute saves adapted from [Cairn 2e](https://cairnrpg.com/second-edition/) by Yochai Gal. See [rules, scope and attribution](docs/engine-v07.md). API 8 adds [single-opponent combat and a compact German interface](docs/engine-v08.md). API 9 adds [slot inventory, Fatigue, deprivation and camp](docs/engine-v09.md) for heroes using the combat profile. API 10 integrates [spellbooks, scrolls and relics](docs/engine-v10.md) with inventory and combat. API 11 adds [resumable character creation](docs/engine-v11.md) with all 20 backgrounds. API 12 adds [dungeon turns, light, panic and traps](docs/engine-v12.md). API 13 adds [wilderness watches, weather and orientation](docs/engine-v13.md). API 14 adds [downtime projects, research, training and relationships](docs/engine-v14.md). API 15 adds [hirelings, animal companions and shared attacks](docs/engine-v15.md). API 16 adds [multiple opponents and group morale](docs/engine-v16.md). API 17 adds [background powers, timed effects and consumable gear](docs/engine-v17.md). API 18 adds [rule corrections, blast attacks and optional handbook prices](docs/engine-v18.md). API 19 adds [German Warden guidance and a persistent difficulty choice per campaign](docs/engine-v19.md). API 20 adds [guide corrections, forms, vows, vehicles, battle and split travel](docs/engine-v20.md). API 21 adds [short journeys, voluntary gifts and improved Warden guidance](docs/engine-v21.md). The earlier travel clock and market remain available.
 
 ## Setup
 
-For a new installation, apply migrations 001 through 021 in order, exactly once each, to the dedicated `cairn` schema (tested on Neon). The owner's Neon Main and development branch both run 021. Live play uses Main. See the [checkpoint](DEVELOPMENT.md#current-continuation-checkpoint) for migration status. Do not repeat applied migrations or upgrade Main without separate approval. No extensions or application server required. Existing unrelated schemas are not touched. Use `bash tests/parallel.sh` with PostgreSQL 18 tools for an isolated local test. On Neon, run tests only on an isolated development or QA branch.
+For a new local installation apply migrations 001 through 022 in order, exactly once each, to the dedicated `cairn` schema. On API 21 use only [migration 022](migrations/022_actions.sql). No extensions or application server are required. Check the [current deployment record](DEVELOPMENT.md#current-continuation-checkpoint) before choosing a database. The API 22 installation was local. Remote access and production migrations require separate authorization.
+
+On Windows with the configured local PostgreSQL 18 database `cairn_dev`, run `pwsh -NoProfile -File tests/local.ps1` for the cumulative tests in a rollback transaction. On Unix use `bash tests/parallel.sh` with PostgreSQL 18 tools for a fresh disposable cluster, incremental upgrades and concurrent clients.
 
 ## Chat runtime
 
@@ -57,7 +61,7 @@ Read campaign snapshots via `cairn.campaign_context`; full history via `cairn.ev
 
 ## Status
 
-Core v0.1: versioned state, command idempotency, logged dice, scene persistence, basic resource costs and oracle. The narrator adjudicates when a roll is needed and what is fictionally possible. Versions 0.2–0.21 extend the core game. Neon Main runs the complete 021 installation. This is intended for single-user play via a trusted database connection; multi-user authorization is not implemented.
+The core supports versioned state, idempotent commands, logged dice, persistent scenes, basic resource costs and the oracle. The narrator adjudicates when a roll is needed and what is fictionally possible. The game assumes a trusted single-user connection. Legacy commands remain available. Database checks bind a purchase to its quote through the new interface. They cannot verify chat text or player consent.
 
 ## Development continuity
 
@@ -94,6 +98,10 @@ The [play interface](docs/engine-v08.md) returns one current turn and a compact 
 ## v0.9
 
 After `ready`, check `turn.pack`. The hero has ten slots including a six-slot backpack. Full inventory reduces HP to zero. A forced loss waits for player input and survives chat changes. `SELECT cairn.play_help('gepäck');` explains recovery, ration costs and time. See [engine v0.9](docs/engine-v09.md), [migration 009](migrations/009_pack.sql) and [tests](tests/009_pack.sql).
+
+## v0.22
+
+Read [the API 22 guide](docs/engine-v22.md) or `SELECT cairn.play_help('aktionen');`. Check `turn.mandatory_action`. Use `actions`, `preview`, then `execute` after confirmation or `cancel_quote` on refusal. A quote never advances the game until execution. Check the updated turn before continuing.
 
 ## v0.21
 
@@ -144,6 +152,10 @@ Character creation covers 200 names, 240 background results, traits, age, bonds,
 Read `SELECT cairn.play_help('magie');` on API 10. The German magic catalog has six spellbooks, two scrolls and eight relics. `turn.magic` lists individual possessions, charges and conditions. A cast resolves any declared WIL risk, item costs, Fatigue and the opponent's response together. The narrator establishes fictional effects. See [engine v0.10](docs/engine-v10.md), [migration 010](migrations/010_magic.sql) and [tests](tests/010_magic.sql).
 
 ## QA status
+
+[API 22 local verification](DEVELOPMENT.md#api-22-local-implementation-and-verification-2026-12-30) passed 184 blocks across 22 suites on PostgreSQL 18.7. A separate local database verified upgrade preservation and concurrent submission of a single quote.
+
+### Historical 0.21 verification
 
 [Version 0.21](DEVELOPMENT.md#api-21-development-and-main-deployment-2026-12-28) passed 168 blocks on development and a populated local upgrade. Main was upgraded in place with transactional data retention checks. A read-only check confirmed API 21, user-facing guidance and the existing campaign state.
 

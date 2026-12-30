@@ -28,7 +28,7 @@ client=(env -i "PATH=$PATH" "HOME=$work" "PGHOST=$work" PGPORT=5432
         PGUSER=tester PGDATABASE=postgres psql -X -qw -v ON_ERROR_STOP=1)
 
 # Each regression file checks its own API version. Run it before upgrading again.
-for version in 0{01..21}; do
+for version in 0{01..22}; do
   for directory in migrations tests; do
     files=("$directory"/"${version}"_*.sql)
     if [[ ${#files[@]} != 1 || ! -f "${files[0]}" ]]; then
@@ -42,9 +42,9 @@ done
 
 # The previous suites also exercise the current API. Substitute only their
 # version assertion in the pipeline, leaving the original test files intact.
-for test in tests/00[1-9]_*.sql tests/01[0123456789]_*.sql tests/020_*.sql; do
-  echo "Regression on API 21: $test"
-  sed -E 's/(api_version FROM cairn\.(start_context|instant_start)\))<>(20|1[0-9]|[2-9])/\1<>21/g; s/(api_version FROM cairn\.start_context\)) IS DISTINCT FROM 7/\1 IS DISTINCT FROM 21/g' "$test" | "${client[@]}"
+for test in tests/00[1-9]_*.sql tests/01[0-9]_*.sql tests/02[01]_*.sql; do
+  echo "Regression on API 22: $test"
+  sed -E 's/(api_version FROM cairn\.(start_context|instant_start)\))<>(2[01]|1[0-9]|[2-9])/\1<>22/g; s/(api_version FROM cairn\.start_context\)) IS DISTINCT FROM 7/\1 IS DISTINCT FROM 22/g' "$test" | "${client[@]}"
 done
 
 # Session A starts first. Its synchronous child B creates and commits the
@@ -72,4 +72,69 @@ BEGIN
   END IF;
 END $$;
 SQL
-echo 'Passed migrations and tests 001–021 and the two-session timestamp regression.'
+
+# Two independent clients submit one committed quote. A holds its purchase
+# open until the server confirms B is blocked by A. The wait loops just
+# poll observed conditions, with a timeout if the child fails or races past.
+"${client[@]}" <<'SQL'
+SET statement_timeout = '30s';
+CREATE TABLE cairn.qa_replies (attempt int PRIMARY KEY, reply jsonb NOT NULL);
+DO $$
+DECLARE cid uuid:=gen_random_uuid(); q jsonb;
+BEGIN
+  PERFORM cairn.play(cid,-1,'start','Road','{"name":"Quote concurrency","hero":"Mara"}');
+  PERFORM cairn.play(cid,1,'ready','Begin');
+  PERFORM cairn.play(cid,2,'camp','Rest','{"safe_rest":true}');
+  UPDATE cairn.campaigns SET coins=14 WHERE id=cid;
+  PERFORM cairn.play(cid,3,'location_add','Market','{"key":"a","name":"Market","description":"Stalls"}');
+  PERFORM cairn.play(cid,4,'travel','First placement','{"to":"a"}');
+  PERFORM cairn.play(cid,5,'npc_add','Ada','{"key":"ada","name":"Ada","description":"Food","location":"a"}');
+  PERFORM cairn.play(cid,6,'shop_offer','Bundles','{"npc":"ada","product":"supplies","quantity":4,"pricing":"guide"}');
+  q:=cairn.preview(cid,7,'buy','{"npc":"ada","product":"supplies","quantity":1}');
+  IF q->>'action_id' IS NULL THEN RAISE EXCEPTION 'Missing purchase quote %',q; END IF;
+END $$;
+SELECT c.id AS cid, q.action_id AS aid FROM cairn.campaigns c
+  JOIN cairn.action_quotes q ON q.campaign_id=c.id WHERE c.name='Quote concurrency' \gset
+\setenv QA_CAMPAIGN :cid
+\setenv QA_QUOTE :aid
+BEGIN ISOLATION LEVEL READ COMMITTED;
+INSERT INTO cairn.qa_replies VALUES (1,cairn.execute(:'cid',7,:'aid'));
+\! PGAPPNAME=cairn-retry psql -X -qw -v ON_ERROR_STOP=1 -c "INSERT INTO cairn.qa_replies VALUES (2,cairn.execute('$QA_CAMPAIGN',7,'$QA_QUOTE'))" </dev/null >/dev/null &
+DO $$
+BEGIN
+  LOOP
+    PERFORM pg_stat_clear_snapshot();
+    EXIT WHEN EXISTS (SELECT FROM pg_stat_activity
+      WHERE application_name='cairn-retry' AND pg_backend_pid()=ANY(pg_blocking_pids(pid)));
+    PERFORM pg_sleep(0.01);
+  END LOOP;
+END $$;
+COMMIT;
+
+DO $$
+BEGIN
+  WHILE NOT EXISTS (SELECT FROM cairn.qa_replies WHERE attempt=2) LOOP
+    PERFORM pg_sleep(0.01);
+  END LOOP;
+END $$;
+SELECT cairn.play(:'cid',8,'scene','Later at the market') AS scene \gset
+INSERT INTO cairn.qa_replies VALUES (3,cairn.execute(:'cid',7,:'aid'));
+DO $$
+DECLARE cid uuid; first_reply jsonb;
+BEGIN
+  SELECT id INTO STRICT cid FROM cairn.campaigns WHERE name='Quote concurrency';
+  SELECT reply INTO STRICT first_reply FROM cairn.qa_replies WHERE attempt=1;
+  IF (first_reply @> '{"ok":true,"result":{"version":8,"outcome":"bought"},"turn":{"coins":4,"supplies":6}}') IS NOT TRUE
+     OR first_reply->>'receipt' IS NULL
+     OR EXISTS (SELECT FROM cairn.qa_replies WHERE reply->>'ok' IS DISTINCT FROM 'true'
+          OR reply->'result' IS DISTINCT FROM first_reply->'result'
+          OR reply->'receipt' IS DISTINCT FROM first_reply->'receipt'
+          OR (reply#>>'{turn,version}')::int IS DISTINCT FROM CASE WHEN attempt=3 THEN 9 ELSE 8 END)
+     OR (SELECT version FROM cairn.campaigns WHERE id=cid AND coins=4 AND supplies=6) IS DISTINCT FROM 9
+     OR (SELECT quantity FROM cairn.market_offers WHERE campaign_id=cid) IS DISTINCT FROM 3
+     OR (SELECT count(*) FROM cairn.events WHERE campaign_id=cid AND request->>'kind'='buy')<>1 THEN
+    RAISE EXCEPTION 'Concurrent submit or delayed replay returned different terms or charged twice';
+  END IF;
+END $$;
+SQL
+echo 'Passed migrations and tests 001–022, timestamp ordering and concurrent quote replay.'
