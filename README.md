@@ -1,14 +1,14 @@
 # cairn-2ed-neon-impl
 
-## Chat RPG v0.22
+## Chat RPG v0.24
 
-[API 22](docs/engine-v22.md) adds confirmed actions for food, trade and inventory. Ask the database for local options, show the exact preview and execute the chosen quote only after the player agrees.
+[API 24](docs/engine-v24.md) adds restricted play, character creation, quests, registered rewards and separate world authoring. [API 23](docs/engine-v23.md) extends the [API 22](docs/engine-v22.md) confirmation protocol to combat, magic, travel, the party and downtime. Ask the database for local options, show the exact preview and execute the chosen quote only after the player agrees.
 
 A German-language chat RPG with PostgreSQL as the authoritative game state and ChatGPT as the narrator. The game uses original mechanics. API 7 adds optional attribute saves adapted from [Cairn 2e](https://cairnrpg.com/second-edition/) by Yochai Gal. See [rules, scope and attribution](docs/engine-v07.md). API 8 adds [single-opponent combat and a compact German interface](docs/engine-v08.md). API 9 adds [slot inventory, Fatigue, deprivation and camp](docs/engine-v09.md) for heroes using the combat profile. API 10 integrates [spellbooks, scrolls and relics](docs/engine-v10.md) with inventory and combat. API 11 adds [resumable character creation](docs/engine-v11.md) with all 20 backgrounds. API 12 adds [dungeon turns, light, panic and traps](docs/engine-v12.md). API 13 adds [wilderness watches, weather and orientation](docs/engine-v13.md). API 14 adds [downtime projects, research, training and relationships](docs/engine-v14.md). API 15 adds [hirelings, animal companions and shared attacks](docs/engine-v15.md). API 16 adds [multiple opponents and group morale](docs/engine-v16.md). API 17 adds [background powers, timed effects and consumable gear](docs/engine-v17.md). API 18 adds [rule corrections, blast attacks and optional handbook prices](docs/engine-v18.md). API 19 adds [German Warden guidance and a persistent difficulty choice per campaign](docs/engine-v19.md). API 20 adds [guide corrections, forms, vows, vehicles, battle and split travel](docs/engine-v20.md). API 21 adds [short journeys, voluntary gifts and improved Warden guidance](docs/engine-v21.md). The earlier travel clock and market remain available.
 
 ## Setup
 
-For a new local installation apply migrations 001 through 022 in order, exactly once each, to the dedicated `cairn` schema. On API 21 use only [migration 022](migrations/022_actions.sql). No extensions or application server are required. Check the [current deployment record](DEVELOPMENT.md#current-continuation-checkpoint) before choosing a database. The API 22 installation was local. Remote access and production migrations require separate authorization.
+For a new local installation apply migrations 001 through 024 in order, exactly once each, to the dedicated `cairn` schema. On API 22 apply [023](migrations/023_decisions.sql) followed by [024](migrations/024_access.sql). Review [the role requirements](docs/engine-v24.md#installation-and-access) first. Migration 024 creates two cluster-wide NOLOGIN roles and revokes existing PUBLIC access in the schema. No extensions or application server are required. Check the [current deployment record](DEVELOPMENT.md#current-continuation-checkpoint) before choosing a database. APIs 22–24 were installed locally. Remote access and production migrations require separate authorization.
 
 On Windows with the configured local PostgreSQL 18 database `cairn_dev`, run `pwsh -NoProfile -File tests/local.ps1` for the cumulative tests in a rollback transaction. On Unix use `bash tests/parallel.sh` with PostgreSQL 18 tools for a fresh disposable cluster, incremental upgrades and concurrent clients.
 
@@ -20,7 +20,7 @@ On API 8+ use the compact entry point. It gives the narrator German instructions
 SELECT * FROM cairn.instant_start;
 ```
 
-The full entry point remains available across versions.
+On API 24 read `SELECT cairn.play_help('zugriff');`. Use the [restricted protocol](docs/engine-v24.md) for all game actions. Examples of direct commands below describe older or trusted interfaces. The full entry point remains available to administrators.
 
 ```sql
 SELECT * FROM cairn.start_context;
@@ -61,7 +61,7 @@ Read campaign snapshots via `cairn.campaign_context`; full history via `cairn.ev
 
 ## Status
 
-The core supports versioned state, idempotent commands, logged dice, persistent scenes, basic resource costs and the oracle. The narrator adjudicates when a roll is needed and what is fictionally possible. The game assumes a trusted single-user connection. Legacy commands remain available. Database checks bind a purchase to its quote through the new interface. They cannot verify chat text or player consent.
+The core supports versioned state, idempotent commands, logged dice, persistent scenes, basic resource costs and the oracle. The narrator adjudicates when a roll is needed and what is fictionally possible. The game assumes one trusted group. The optional `cairn_player` role limits writes to the quote interface. Trusted administrators retain legacy commands. Database checks bind execution to a quote. They cannot verify chat text or player consent.
 
 ## Development continuity
 
@@ -98,6 +98,14 @@ The [play interface](docs/engine-v08.md) returns one current turn and a compact 
 ## v0.9
 
 After `ready`, check `turn.pack`. The hero has ten slots including a six-slot backpack. Full inventory reduces HP to zero. A forced loss waits for player input and survives chat changes. `SELECT cairn.play_help('gepäck');` explains recovery, ration costs and time. See [engine v0.9](docs/engine-v09.md), [migration 009](migrations/009_pack.sql) and [tests](tests/009_pack.sql).
+
+## v0.24
+
+See [world decisions and restricted play](docs/engine-v24.md). A separate trusted author establishes stock, quests, milestones and one-time rewards. Use the actual player role to enforce the database boundary.
+
+## v0.23
+
+See [decisions, costs and rolls](docs/engine-v23.md). Check forced choices before normal actions. Distinguish available examples from open input forms and certain costs from roll-dependent outcomes.
 
 ## v0.22
 
@@ -152,6 +160,10 @@ Character creation covers 200 names, 240 background results, traits, age, bonds,
 Read `SELECT cairn.play_help('magie');` on API 10. The German magic catalog has six spellbooks, two scrolls and eight relics. `turn.magic` lists individual possessions, charges and conditions. A cast resolves any declared WIL risk, item costs, Fatigue and the opponent's response together. The narrator establishes fictional effects. See [engine v0.10](docs/engine-v10.md), [migration 010](migrations/010_magic.sql) and [tests](tests/010_magic.sql).
 
 ## QA status
+
+[Local API 23 and 24 verification](DEVELOPMENT.md#api-23-and-24-local-implementation-and-verification-2026-12-30) passed 198 blocks on API 23 and 206 on API 24, including a privilege audit. A separate local database verified a populated upgrade, lock timeout and concurrent replay.
+
+### Historical 0.22 verification
 
 [API 22 local verification](DEVELOPMENT.md#api-22-local-implementation-and-verification-2026-12-30) passed 184 blocks across 22 suites on PostgreSQL 18.7. A separate local database verified upgrade preservation and concurrent submission of a single quote.
 

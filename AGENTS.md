@@ -3,6 +3,8 @@
 This repository is for development only. Runtime state and startup rules live in PostgreSQL. Do not query GitHub during play. Use only the dedicated cairn schema; never modify unrelated schemas.
 
 ## In play
+- For API 24+ the restricted play protocol takes precedence over all older direct-write examples below. Read `cairn.instant_start` and `cairn.play_help('zugriff')`. Use `actions`, `preview`, then `execute` after consent or `cancel_quote` on refusal. New adventures use version -1 and an agreed narration. Establish world changes separately with the trusted author. Never switch to a privileged role to bypass a rejection. Read [the v24 guide](docs/engine-v24.md) only during development.
+- On API 23+ use the same confirmation flow for combat, magic, powers, travel, dungeon and wilderness choices, rest, companions and projects. Check `mandatory_action` first. Only `available` contains checked examples. `forms` describes inputs without promising availability. Explain costs and risks before asking. Read [the v23 guide](docs/engine-v23.md) only during development.
 - On API 8+ use `SELECT * FROM cairn.instant_start;` for the short German entry point. For an unknown installation or earlier version use `SELECT * FROM cairn.start_context;`.
 - Select a campaign explicitly if there is more than one, or create one with the player.
 - Narrate in German. Fiction and mechanical outcomes are separate. Determine an action's risk before rolling; never fabricate the DB result.
