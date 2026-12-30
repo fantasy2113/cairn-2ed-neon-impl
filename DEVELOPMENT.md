@@ -2,16 +2,16 @@
 
 ## Current continuation checkpoint
 
-- **Branch** — `fantasy2113/cairn-2ed-neon-impl` on `main`. Read the current SHA from Git. [API 21 implementation](#api-21-implementation-2026-12-28) follows the [API 20 Main installation](#api-20-main-installation-2026-12-27).
-- **Goal** — Persistent German play with ChatGPT 6.2 Sol Instant as Warden. Neon supplies rules and mechanical state. [API 21](docs/engine-v21.md) handles six reported play cases. No prior choice or reward is automatically applied.
-- **Verification** — 21 suites, 168 distinct blocks, cumulative replays, timestamps, 30 local repetitions of the new suite, a populated upgrade and a combined deployment dry run passed on PostgreSQL 18.7. Migration blob `9dba5601cf9d131208216835ff8b4e14b17c896a`, suite `4f9c65a2d884fe92cbe7277eec3d469646c53d34`.
-- **Production** — [API 21 on Main and development](#api-21-development-and-main-deployment-2026-12-28) from [d9c56ef](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/d9c56ef88c5182a1047e39238c6b4ce57b588d8c). The 168 blocks passed on development. Verified Main readback and preservation of existing games. Keep development and QA separate. [Independent handoff](#api-21-handoff-2026-12-28) passed. The exact Instant client and player acceptance remain unverified. No release tag.
-- **Authorization** — Standing documentation maintenance on main. After development checks the owner explicitly authorized 0.21 on Main. This one-time approval and earlier production approvals are consumed. No authority for future upgrades, resets or retroactive player actions. No player data or source books in Git. No workflow in the inspected tree.
-- **Pending external operations** — None known. Both branches verified.
-- **Next** — Use `Cairn Start` or `Cairn fortsetzen` in the configured chat. For play read Main via `SELECT * FROM cairn.instant_start;` and the selected turn. Do not book superseded choices or replay earlier gifts. Additional development depends on feedback. Test future changes in isolation before requesting any new production approval.
+- **Branch** — `fantasy2113/cairn-2ed-neon-impl` on `main`. Read the current head from Git. The latest [runtime implementation](#api-21-implementation-2026-12-28) is API 21 at [d9c56ef](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/d9c56ef88c5182a1047e39238c6b4ce57b588d8c).
+- **Goal** — Persistent German play with Sol as Warden and Neon as the authority for game mechanics. The owner requested documentation only for the [food purchase report and proposed action API](#food-purchase-report-and-action-api-proposal-2026-12-30). API 22–24 remain design options. No implementation decision or new deployment approval.
+- **Main blocked as of 2026-12-30** — The configured primary database had no `cairn` schema on readback. The [December 28 deployment](#api-21-development-and-main-deployment-2026-12-28) and [handoff](#api-21-handoff-2026-12-28) are historical. The cause, campaign availability and actual purchase outcome are unknown. See [database findings](#database-findings-on-2026-12-30). Keep development and QA separate from live play.
+- **Verification** — Development still reported migration 021 and both tariffs. Earlier API 21 evidence covers 168 blocks across 21 suites, replays, timestamps, 30 local repetitions of suite 021 and a populated upgrade. Migration `9dba5601cf9d131208216835ff8b4e14b17c896a` and suite `4f9c65a2d884fe92cbe7277eec3d469646c53d34`. No fresh gameplay test, exact client reproduction, player acceptance or release tag.
+- **Authorization** — Standing documentation maintenance on `main`. Prior one-time production approvals are consumed. No recovery, reinstall, schema change, retrospective charge or replay of a player choice. Keep player data and source books out of Git.
+- **Pending external operations** — None known. The missing schema is an unresolved observation.
+- **Next** — Stop after recording the proposal. Before future play, recheck the configured Main target and schema read-only. Only proceed with the regular entry point and selected turn if available. If development is later requested, start with the [food purchase cases](#proposed-verification-and-handoff) in isolation.
 
 <details>
-<summary>Verified Main installation blobs for API 21</summary>
+<summary>Historical API 21 installation on Main, verified 2026-12-28</summary>
 
 | File | Git blob |
 | --- | --- |
@@ -469,3 +469,91 @@ An independent GitHub reader without the preceding conversation checked [3de3f4f
 5. Passed. Production approval was consumed. The next permitted action on a play request uses Main and the current turn without duplicating gifts or prior decisions.
 
 The reader used the checkpoint and relevant recent evidence directly. No material ambiguity, repeat deployment or unnecessary clarification. The checkpoint now also shows the two acceptance limits.
+
+### Food purchase report and action API proposal (2026-12-30)
+
+**Scope.** The owner reported a play problem with GPT-6.2 Sol on low reasoning (“Niedrig”), asked how to make actions reliable and then asked to record the discussion in detail for now. This entry preserves the analysis and candidate design. No API version, house rule, pricing change or implementation schedule has been approved.
+
+**Reported symptom.** The player wanted to buy something to eat. The narrator offered one meal for 3 gold. The player recalled a 10-gold ration purchase. The report establishes what was offered in chat. Whether the player accepted, a command reached the engine, a purchase failed or any gold changed hands is unknown. The exact client session and its calls were unavailable for inspection. The role of the reasoning setting is unproven.
+
+**Expected behavior.** Before quoting a price, identify what the player wants and what is actually available here. Buying provisions, relieving hunger now and paying for a safe overnight stay have different effects. If the intent remains ambiguous, ask which the player means. Agreement to one meal for 3 gold can never justify charging 10 gold, granting provisions, booking a room or silently substituting a cheaper tariff.
+
+#### Database findings on 2026-12-30
+
+- **Main.** The initial read failed with SQLSTATE `42P01` on `cairn.schema_migrations`. The Neon branch list and PostgreSQL connection settings confirmed the configured project, primary/default `Main` branch and `neondb`. A separate catalog read returned null for `to_regnamespace('cairn')` and for `cairn.events`, `cairn.handbook_market` and `cairn.instant_start`. This prevented inspection of the local offers and event ledger. The cause and timing of the absence are unknown. There is no evidence tying it to the narrator's quote or establishing permanent loss.
+- **Development.** On `dev-chat-rpg-v01` the schema and catalog views existed. The highest migration was 21. Read-only queries against `handbook_market`, `guide_prices` and `trade_catalog` confirmed the values below. Development can establish reference prices only. It cannot establish the offers or transactions of a live campaign.
+- **Continuity.** The successful [Main installation and readback on December 28](#api-21-development-and-main-deployment-2026-12-28) remain valid observations for that date. The new finding supersedes the assumption of present availability in the previous checkpoint and README. A missing schema alone gives no basis to initialize a new game, switch branches, restore data or repeat migrations.
+
+#### What API 21 actually supports
+
+| Player intent | Command or tariff | Effect and conditions |
+| --- | --- | --- |
+| Buy travel provisions at handbook prices | `buy` for `supplies`, merchant tariff `guide` | One stock unit costs 10 gold and adds three meals. A complete pack resells for 5 gold. |
+| Buy provisions from a legacy offer | `buy` for `supplies`, tariff `legacy` | One stock unit costs 2 gold and adds one meal. Resale pays 1 gold. |
+| Buy a single prepared meal for 3 gold | No matching product or service found | No supported standalone purchase at the quoted price. Never derive a serving price by rounding a fraction of a pack. |
+| Eat to relieve recorded hunger | `relieve {"need":"food"}` | Requires food deprivation and a carried portion. Spends one portion and clears that need. Buying supplies alone does not clear hunger. |
+| Stay overnight with food | `camp` with `safe_rest` and `room` | A room costs 10 gold. A private room costs 35 and can include three named hirelings. Eight hours pass. A safe, available lodging must be established in the fiction. |
+
+**Evidence and failure boundary**
+
+- [Offer pricing](migrations/018_edges.sql#L14-L28) and [the handbook market](migrations/020_full.sql#L136-L186) distinguish the catalog from merchant stock. For `supplies`, `shop_offer` with `{"pricing":"guide"}` selects handbook terms. Omitting `pricing` still creates a legacy offer. Both tariffs can coexist at different merchants. [Tests 018](tests/018_edges.sql#L193-L247) explicitly exercise both, including refusal to change an existing offer. See also [food and lodging](migrations/021_play_reports.sql#L781-L830).
+- [The compact turn](migrations/021_play_reports.sql#L157-L171) exposes coins, provisions, position and recent narration. It omits local stock. [The play wrapper](migrations/021_play_reports.sql#L268-L283) strips the full economy snapshot. [The local shop summary](migrations/020_full.sql#L3894-L3908) stops at 30 offers and omits the tariff and pack size for legacy entries. Look up all relevant local offers via `market_offers` with campaign, location, merchant and catalog checks. An absent summary row cannot prove that a merchant has no stock.
+- [German trade help](migrations/021_play_reports.sql#L2370-L2374) points to the local summary but confusingly labels `guide_prices` as “Altpreise”. The actual legacy source is `trade_catalog`. [Startup guidance](migrations/021_play_reports.sql#L3184-L3187) calls for payment consent. A model must still discover and perform the lookup before offering a deal.
+- [The purchase handler](migrations/021_play_reports.sql#L2665-L2758) already locks the campaign, checks replay and version, validates local stock and accepts only `npc`, `product` and `quantity` for `buy`. It computes the price from the offer and rejects a client-supplied `unit_price`. [Capacity and settlement](migrations/021_play_reports.sql#L2796-L2862) cover the resulting load, balances and event. Free text can nevertheless describe different terms from the structured request. A valid purchase could charge the catalog price after an incorrect spoken quote. The code establishes that risk. The actual transaction remains unverified.
+
+#### Proposed interaction for Sol
+
+Keep the German Warden responsible for interpreting intent, establishing the fiction and narrating results. Give the model a small, consistent interface. Reuse existing mechanics behind it. The names, fields, IDs and version numbers below are design sketches. All example values are synthetic.
+
+1. **Orient with `turn(campaign)`.** Include a small `action_categories` list, the current version and an explicit `mandatory_action` when a decision blocks normal play. A forced loss should expose eligible sacrifices. A pending event should expose its allowed resolutions. Ordinary trade should disappear during combat. Use a focused lookup for detail to limit context size.
+2. **Discover with `actions(campaign, 'food')`.** Return available actions plus relevant blocked alternatives with stable reason codes and short German explanations. Each concrete option identifies the action, merchant, product, tariff, pack count, meals per pack, stock, price, currency and applicable conditions. Normalize missing legacy fields. A catalog entry alone cannot establish a merchant, room or local stock. An empty set should lead to a clarification or a search in the fiction. A failed lookup must be reported separately from an empty set.
+3. **Quote with `preview(campaign, version, option, data)`.** Resolve the selected option and quantity through the same rules used at execution. Return a binding `action_id`, German confirmation text, totals, before/after balances, load, time, warnings and any required choice. Show foreseeable costs and risks before asking the player. Keep game state, stock, campaign version, event history and dice unchanged. Expose a pending random event as a risk without sampling its outcome.
+4. **Wait for the player's decision.** Present only the returned terms. Refusal or interruption leaves the game unchanged. Any change of merchant, quantity, cost, destination, target or consequence requires a fresh preview and agreement. If the narration disagrees with the offer, correct it and ask again. Never infer consent from an earlier rejected or superseded choice.
+5. **Commit with `execute(campaign, version, action_id)`.** Resolve the exact quoted terms server-side. The model supplies no new price, product or effect. Under the campaign lock, recognize an identical successful retry first, then validate the version, offer identity, location, stock, funds, capacity and all blocking states for a new execution. Reject changed terms or an unknown, expired or foreign ID without charging. Commit costs, benefits, time, rolls and the event atomically. Return the original result on retry and distinguish its version from the latest turn.
+6. **Narrate from the receipt.** Derive mechanical statements in the event and response from the recorded result. A proposed `scene()` path may record narrative developments without awarding items, spending money, changing location or resolving a pending action. Keep the existing support for fictional choices and consequences.
+
+**Worked example.** Assume an ordinary town stop, one established guide merchant with four packs, a hero who tracks ration slots and no blocking event. The following illustrates a preview after the player selects one pack. The short identifier is illustrative.
+
+```json
+{
+  "allowed": true,
+  "version": 87,
+  "action_id": "a7f9b218",
+  "confirmation_required": true,
+  "description": "Bei Ada ein Bündel mit 3 Mahlzeiten für 10 Gold kaufen?",
+  "offer": {
+    "npc": "ada", "product": "supplies", "pricing": "guide",
+    "quantity": 1, "units_per_pack": 3, "total_gold": 10
+  },
+  "changes": {
+    "coins": {"before": 14, "after": 4},
+    "supplies": {"before": 0, "after": 3},
+    "stock": {"before": 4, "after": 3},
+    "slots": {"before": 6, "after": 7},
+    "minutes": 0
+  },
+  "warnings": []
+}
+```
+
+Only after agreement would `execute(campaign, 87, 'a7f9b218')` buy this pack. If the player wants a cooked meal instead, the Warden should explain the available alternatives and leave the pack unpurchased.
+
+#### Boundaries and open design choices
+
+- **Authority.** Deny unknown mechanical actions and unexpected fields by default. Share eligibility and cost calculations across discovery, preview and execution. Bind a quote to the campaign, hero, version, option, quantity and fully resolved terms. Decide how to store or reconstruct quotes, when they expire, and how to handle cancellation and retries after a timeout. Return structured errors such as `NO_LOCAL_OFFER`, `INSUFFICIENT_FUNDS`, `PACK_FULL` or `STALE_OFFER` with valid next steps. Never auto-retry a changed request.
+- **Side effects.** Compute net load using the actual profile, partial ration bundles, fatigue and the 100-coin slot boundary. Warn when reaching ten occupied slots would reduce HP to zero. At an eligible wilderness stop, [buying provisions](migrations/021_play_reports.sql#L2816-L2858) spends one eight-hour watch and queues an event. At night, account for possible missed sleep, fatigue and a weather change. Never charge a second watch. See [the existing replay check](tests/020_full.sql#L875-L913).
+- **World creation and permissions.** A narrator can introduce and describe a merchant. Control the separate creation of stock and prices. A strict gameplay role would expose only the intended interface and prevent direct table writes, unrestricted legacy mutators, arbitrary free pickups and invented loot or rewards from bypassing a purchase. Preserve legitimate finds, gifts and one-time rewards through explicit paths. The current [trusted single-user setup](README.md#status) does not enforce this boundary.
+- **Consent.** SQL can enforce which operation is booked. It cannot verify what the model said or whether the player agreed. A model-supplied `{"confirm":true}` cannot prove consent. For chat, provide canonical German offer and receipt text and require explicit confirmation. A stronger guarantee would require a client that renders the offer directly and binds the player's own confirmation to its ID. No such client was tested or selected.
+- **Compatibility.** A possible strict profile for new games uses `ruleset=cairn_2e`, `strict_actions=true`, `pricing=guide`, `legacy_economy=false` and `custom_prices=false`. Decide the scope and opt-in policy before changing defaults. Preserve existing campaigns, tariffs, event results and replays. A standalone warm meal could become a separately approved house rule with a defined price, availability, time and hunger effect. No price has been chosen for it.
+
+#### Proposed verification and handoff
+
+| Candidate phase | Coverage | Observable checks if authorized |
+| --- | --- | --- |
+| API 22 | Action discovery, binding previews and execution for trade, food and inventory, including use, equip, drop and free capacity | Reproduce the reported intent with synthetic fixtures. Cover both tariffs, mixed merchants, no local offer, missing position, an offer beyond row 30, single versus multiple packs, hunger and lodging. Reject arbitrary prices and substitutions. Verify that preview and refusal spend nothing. |
+| API 23 | Combat, targets, powers, magic, charges, movement, routes, rest, companions, pay and food, wilderness and dungeon decisions | Check each available choice against its actual prerequisites. Surface forced choices before normal actions. Verify time, costs, risks, rolls and consequences exactly once. Include a village purchase across a night boundary. |
+| API 24 | Complete coverage including quests, registered rewards and world creation, restricted play access and systematic failure tests | Prove that alternate write paths cannot bypass a required quote. Test cross-campaign IDs, stale terms, malformed fields, duplicate clicks, concurrent commits, timeouts, rollback and old saves. Audit every public mutation path. |
+
+**First regression if work resumes.** Use the synthetic town example above. Verify 14 → 4 gold, 0 → 3 meals, four → three packs, one additional slot, zero time and exactly one purchase event after confirmation. Retry the identical request after the campaign has advanced. Expect the original receipt without a second charge. In separate cases block the purchase with 9 gold, no stock, insufficient space, a pending loss or an encounter. Confirm that rejection leaves balances, stock, time, event count and version unchanged. Test actual low-reasoning chat behavior independently of SQL, including the case where the player rejects the 10-gold alternative. Player acceptance remains open.
+
+**Evidence and stopping point.** Reviewed [main at 8cf2ef4](https://github.com/fantasy2113/cairn-2ed-neon-impl/commit/8cf2ef41bb4ee51cf087b4032ac0abfbac581ae7), repository instructions, [Dev Log Manifest v1.7](https://github.com/fantasy2113/dev-log-manifest/blob/main/README.md) (blob `244f6f2`), previous checkpoint, relevant migrations and tests. The complete 67-file tree contained no CI workflow. Existing test assertions were read only. The [earlier 168-block run](#api-21-development-and-main-deployment-2026-12-28) applies to API 21. This batch changes only `DEVELOPMENT.md`. No automated gameplay suite, migration, production write, restoration, CI dispatch or release. The current request ends with documentation. Resume implementation only on request, starting with isolated food fixtures. Before any future play, independently verify Main availability and the selected campaign.
