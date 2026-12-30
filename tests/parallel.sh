@@ -28,7 +28,7 @@ client=(env -i "PATH=$PATH" "HOME=$work" "PGHOST=$work" PGPORT=5432
         PGUSER=tester PGDATABASE=postgres psql -X -qw -v ON_ERROR_STOP=1)
 
 # Each regression file checks its own API version. Run it before upgrading again.
-for version in 0{01..24}; do
+for version in 0{01..25}; do
   for directory in migrations tests; do
     files=("$directory"/"${version}"_*.sql)
     if [[ ${#files[@]} != 1 || ! -f "${files[0]}" ]]; then
@@ -39,7 +39,7 @@ for version in 0{01..24}; do
     "${client[@]}" -f "${files[0]}"
   done
   if [[ "$version" == 022 ]]; then
-    # Carry a populated game, a receipt and a pending offer across both upgrades.
+    # Carry a populated game, a receipt and a pending offer across subsequent upgrades.
     "${client[@]}" <<'SQL'
 DO $$
 DECLARE cid uuid:=gen_random_uuid(); q jsonb; a jsonb;
@@ -83,9 +83,9 @@ SQL
 
 # The previous suites also exercise the current API. Substitute only their
 # version assertion in the pipeline, leaving the original test files intact.
-for test in tests/00[1-9]_*.sql tests/01[0-9]_*.sql tests/02[0-3]_*.sql; do
-  echo "Regression on API 24: $test"
-  sed -E 's/(api_version FROM cairn\.(start_context|instant_start)\))<>(2[0-3]|1[0-9]|[2-9])/\1<>24/g; s/(api_version FROM cairn\.(start_context|instant_start)\)) IS DISTINCT FROM (7|22|23)/\1 IS DISTINCT FROM 24/g' "$test" | "${client[@]}"
+for test in tests/00[1-9]_*.sql tests/01[0-9]_*.sql tests/02[0-4]_*.sql; do
+  echo "Regression on API 25: $test"
+  sed -E 's/(api_version FROM cairn\.(start_context|instant_start)\))<>(2[0-4]|1[0-9]|[2-9])/\1<>25/g; s/(api_version FROM cairn\.(start_context|instant_start)\)) IS DISTINCT FROM (7|22|23|24)/\1 IS DISTINCT FROM 25/g' "$test" | "${client[@]}"
 done
 
 # Session A starts first. Its synchronous child B creates and commits the
@@ -198,4 +198,4 @@ BEGIN
   END IF;
 END $$;
 SQL
-echo 'Passed migrations and tests 001–024, timestamp ordering, lock timeout and concurrent quote replay.'
+echo 'Passed migrations and tests 001–025, timestamp ordering, lock timeout and concurrent quote replay.'

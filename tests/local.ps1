@@ -10,8 +10,8 @@ if ($env:PGSERVICE -or $env:PGHOSTADDR) {
 }
 
 $tests = Get-ChildItem -LiteralPath $PSScriptRoot -Filter '0??_*.sql' -File | Sort-Object Name
-$latest = 24
-if ($tests.Count -ne $latest) { throw 'Expected suites 001 through 024.' }
+$latest = 25
+if ($tests.Count -ne $latest) { throw 'Expected suites 001 through 025.' }
 $blocks = 0
 $parts = foreach ($number in 1..$latest) {
     $file = $tests[$number-1]
@@ -25,8 +25,8 @@ $parts = foreach ($number in 1..$latest) {
     }
     if ($number -lt $latest) {
         # Same version assertion adjustments as parallel.sh.
-        $body = $body -creplace '(api_version FROM cairn\.(start_context|instant_start)\))<>(2[0-3]|1[0-9]|[2-9])', '${1}<>24'
-        $body = $body -creplace '(api_version FROM cairn\.(start_context|instant_start)\)) IS DISTINCT FROM (7|22|23)', '${1} IS DISTINCT FROM 24'
+        $body = $body -creplace '(api_version FROM cairn\.(start_context|instant_start)\))<>(2[0-4]|1[0-9]|[2-9])', '${1}<>25'
+        $body = $body -creplace '(api_version FROM cairn\.(start_context|instant_start)\)) IS DISTINCT FROM (7|22|23|24)', '${1} IS DISTINCT FROM 25'
     }
     $blocks += [regex]::Matches($body, '(?im)^DO \$\$').Count
     "SAVEPOINT fixture;`n$body`nROLLBACK TO fixture;`nRELEASE fixture;"
@@ -38,8 +38,8 @@ DO $$
 BEGIN
   IF current_database()<>'cairn_dev' OR inet_server_addr() IS NULL
     OR inet_server_addr() NOT IN ('127.0.0.1'::inet,'::1'::inet)
-    OR (SELECT api_version FROM cairn.instant_start) IS DISTINCT FROM 24 THEN
-    RAISE EXCEPTION 'expected local cairn_dev on API 24';
+    OR (SELECT api_version FROM cairn.instant_start) IS DISTINCT FROM 25 THEN
+    RAISE EXCEPTION 'expected local cairn_dev on API 25';
   END IF;
 END $$;
 '@

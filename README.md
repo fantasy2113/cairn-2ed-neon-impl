@@ -1,6 +1,8 @@
 # cairn-2ed-neon-impl
 
-## Chat RPG v0.24
+## Chat RPG v0.25
+
+[API 25](docs/engine-v25.md) supports direct German chat play through six PostgreSQL functions. The database supplies a question with binding terms, records a decision, fixes the dice for retries and returns the committed result. Opt in per game. Seven limited world templates cover a first village, a shop, a road, a quest, an earned milestone, a gift and an encounter. This protocol requires no separate application or self-hosted server. Connector isolation and actual ChatGPT behavior need separate verification.
 
 [API 24](docs/engine-v24.md) adds restricted play, character creation, quests, registered rewards and separate world authoring. [API 23](docs/engine-v23.md) extends the [API 22](docs/engine-v22.md) confirmation protocol to combat, magic, travel, the party and downtime. Ask the database for local options, show the exact preview and execute the chosen quote only after the player agrees.
 
@@ -8,11 +10,13 @@ A German-language chat RPG with PostgreSQL as the authoritative game state and C
 
 ## Setup
 
-For a new local installation apply migrations 001 through 024 in order, exactly once each, to the dedicated `cairn` schema. On API 22 apply [023](migrations/023_decisions.sql) followed by [024](migrations/024_access.sql). Review [the role requirements](docs/engine-v24.md#installation-and-access) first. Migration 024 creates two cluster-wide NOLOGIN roles and revokes existing PUBLIC access in the schema. No extensions or application server are required. Check the [current deployment record](DEVELOPMENT.md#current-continuation-checkpoint) before choosing a database. APIs 22–24 were installed locally. Remote access and production migrations require separate authorization.
+For a new local installation apply migrations 001 through 025 in order, exactly once each, to the dedicated `cairn` schema. On API 22 apply [023](migrations/023_decisions.sql) followed by [024](migrations/024_access.sql). Review [the role requirements](docs/engine-v24.md#installation-and-access) first. Migration 024 creates two cluster-wide NOLOGIN roles and revokes existing PUBLIC access in the schema. On API 24 apply [025](migrations/025_chat.sql) once as the administrator after reviewing the [chat role and migration requirements](docs/engine-v25.md#installation-and-access). It creates two more cluster-wide NOLOGIN roles. No extensions or application server are required. Check the [current deployment record](DEVELOPMENT.md#current-continuation-checkpoint) before choosing a database. APIs 22–25 were installed locally. Remote access and production migrations require separate authorization.
 
-On Windows with the configured local PostgreSQL 18 database `cairn_dev`, run `pwsh -NoProfile -File tests/local.ps1` for the cumulative tests in a rollback transaction. On Unix use `bash tests/parallel.sh` with PostgreSQL 18 tools for a fresh disposable cluster, incremental upgrades and concurrent clients.
+On Windows with the configured local PostgreSQL 18 database `cairn_dev`, run `pwsh -NoProfile -File tests/local.ps1` for the cumulative tests in a rollback transaction. For the separate commit and concurrency tests run `python tests/chat_sessions.py` with local database and role creation privileges. It creates and removes a disposable database and temporary role names. On Unix use `bash tests/parallel.sh` with PostgreSQL 18 tools for a fresh disposable cluster, incremental upgrades and concurrent clients.
 
 ## Chat runtime
+
+For a verified API 25 chat connection start with `SELECT cairn.chat_start();`. The chat role uses [the six-call protocol](docs/engine-v25.md#direct-chat-play) exclusively. The following instructions cover the other profiles.
 
 On API 8+ use the compact entry point. It gives the narrator German instructions, a fresh ID for a new campaign and a directory of open games. For an existing game, read `SELECT cairn.turn(id);` with the selected UUID.
 
